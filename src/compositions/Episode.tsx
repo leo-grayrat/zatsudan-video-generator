@@ -57,10 +57,10 @@ export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
 
-  // 响应来自 StudioConfigPanel 的配置变化（仅在 isStudio 下监听）
+  // 响应来自 StudioConfigPanel 的配置变化（仅在浏览器渲染时有效）
   const [override, setOverride] = useState<EpisodeConfig | null>(null);
   useEffect(() => {
-    if (!isStudio) return;
+    if (typeof window === "undefined") return;
     const handler = (e: Event) => {
       const ce = e as CustomEvent<EpisodeConfig>;
       setOverride(ce.detail);

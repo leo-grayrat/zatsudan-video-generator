@@ -9,8 +9,6 @@
     "dev:all": "node scripts/dev.mjs",
     "build:app": "vite build",
     "preview": "vite preview",
-    "remotion:studio": "remotion studio",
-    "remotion:render": "remotion render Episode out/episode.mp4",
     "premix": "node scripts/premix.mjs",
     "demo:audio": "node scripts/demo-audio.mjs",
     "demo:waveform": "node scripts/precompute-waveforms.mjs",
@@ -18,13 +16,14 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "@remotion/cli": "^4.0.250",
+    "@napi-rs/canvas": "0.1.65",
     "@remotion/media-utils": "4.0.250",
     "@remotion/noise": "4.0.250",
     "@remotion/player": "4.0.250",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "remotion": "4.0.250",
+    "sharp": "0.33.5",
     "zod": "3.22.3"
   },
   "devDependencies": {
