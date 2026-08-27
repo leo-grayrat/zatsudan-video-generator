@@ -1,8 +1,14 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import ReactDOM from "react-dom/client";
 import { ConfigPanel } from "./ConfigPanel";
 import { DEFAULT_CONFIG } from "../Root";
+import { tokens } from "./tokens";
+import { STRINGS } from "./i18n";
+import { Button, Onboarding, shouldShowOnboarding } from "./components";
 import type { EpisodeConfig } from "../types";
+import { ConfigHistory } from "./history";
+import { loadExample } from "./exampleLoader";
+import { DEFAULT_W, DEFAULT_H, FPS } from "../types";
 
 declare global {
   interface Window {
@@ -45,7 +51,16 @@ function mergeConfig(base: EpisodeConfig, patch: Partial<EpisodeConfig>): Episod
 
 const StudioConfigPanel: React.FC = () => {
   const [open, setOpen] = useState(false);
-  const [config, setConfig] = useState<EpisodeConfig>(() => loadConfig());
+  const [config, setConfigState] = useState<EpisodeConfig>(() => loadConfig());
+  const [onboarding, setOnboarding] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const historyRef = useRef<ConfigHistory | null>(null);
+  if (historyRef.current === null) historyRef.current = new ConfigHistory(config);
+  const [historyTick, setHistoryTick] = useState(0);
+
+  useEffect(() => {
+    setOnboarding(shouldShowOnboarding());
+  }, []);
 
   useEffect(() => {
     window.__episodeConfig = config;
@@ -55,13 +70,16 @@ const StudioConfigPanel: React.FC = () => {
       // ignore quota
     }
     window.dispatchEvent(new CustomEvent("episodeConfigChange", { detail: config }));
+    setSaved(true);
+    const t = setTimeout(() => setSaved(false), 1500);
+    return () => clearTimeout(t);
   }, [config]);
 
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key === STORAGE_KEY && e.newValue) {
         try {
-          setConfig(mergeConfig(DEFAULT_CONFIG, JSON.parse(e.newValue)));
+          setConfigState(mergeConfig(DEFAULT_CONFIG, JSON.parse(e.newValue)));
         } catch {
           // ignore
         }
@@ -71,70 +89,157 @@ const StudioConfigPanel: React.FC = () => {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
+  const setConfig = (next: EpisodeConfig) => {
+    historyRef.current!.push(next);
+    setHistoryTick((x) => x + 1);
+    setConfigState(next);
+  };
+
+  const handleUndo = () => {
+    const prev = historyRef.current!.undo();
+    if (prev) {
+      setHistoryTick((x) => x + 1);
+      setConfigState(prev);
+    }
+  };
+  const handleRedo = () => {
+    const next = historyRef.current!.redo();
+    if (next) {
+      setHistoryTick((x) => x + 1);
+      setConfigState(next);
+    }
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const mod = e.metaKey || e.ctrlKey;
+      if (!mod) return;
+      const k = e.key.toLowerCase();
+      if (k === "z" && !e.shiftKey) {
+        e.preventDefault();
+        handleUndo();
+      } else if ((k === "z" && e.shiftKey) || k === "y") {
+        e.preventDefault();
+        handleRedo();
+      } else if (k === "s") {
+        e.preventDefault();
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+        } catch {
+          // ignore
+        }
+        setSaved(true);
+        setTimeout(() => setSaved(false), 1500);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [config]);
+
+  const handleLoadExample = () => {
+    try {
+      const ex = loadExample();
+      setConfig(ex);
+    } catch (e) {
+      window.alert(`载入示例失败：${e instanceof Error ? e.message : String(e)}`);
+    }
+  };
+
+  const handleReset = () => {
+    if (!window.confirm("恢复默认配置会清空当前所有内容，确定继续？")) return;
+    setConfig(DEFAULT_CONFIG);
+  };
+
+  // 触发 Remotion 跳帧（用 CustomEvent 给 Episode 组件）
+  const handleJumpToCue = (startSec: number) => {
+    window.dispatchEvent(new CustomEvent("episodeJumpTo", { detail: startSec }));
+  };
+
+  const canUndo = historyTick >= 0 && historyRef.current!.canUndo();
+  const canRedo = historyRef.current!.canRedo();
+
   return (
     <>
-      <button
-        onClick={() => setOpen((v) => !v)}
+      <div
         style={{
           position: "fixed",
-          top: 12,
-          right: 12,
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 56,
+          background: tokens.bg.raised,
+          borderBottom: `1px solid ${tokens.border.subtle}`,
+          display: "flex",
+          alignItems: "center",
+          padding: "0 16px",
+          gap: 16,
           zIndex: 99999,
-          background: "#2a2f3a",
-          color: "#fff",
-          border: "1px solid #3a4150",
-          borderRadius: 6,
-          padding: "6px 12px",
-          fontSize: 13,
-          cursor: "pointer",
-          fontFamily: "system-ui, sans-serif",
+          fontFamily: "system-ui, -apple-system, sans-serif",
+          boxShadow: tokens.shadow.sm,
         }}
       >
-        ⚙ Config
-      </button>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+          <strong style={{ color: tokens.fg.primary, fontSize: 16, fontWeight: 700 }}>{STRINGS.productTitle}</strong>
+          <span style={{ color: tokens.fg.muted, fontSize: 12 }}>{STRINGS.productSubtitle}</span>
+        </div>
+        <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 12, color: tokens.fg.muted, fontSize: 12 }}>
+          {saved ? (
+            <>
+              <span style={{ color: tokens.status.success }}>●</span>
+              <span>{STRINGS.toast.saved}</span>
+            </>
+          ) : (
+            <span>· {DEFAULT_W}×{DEFAULT_H} @ {FPS}fps</span>
+          )}
+        </div>
+        <div style={{ display: "flex", gap: 6 }}>
+          <Button variant="ghost" onClick={handleUndo} title="撤销 (Ctrl+Z)">
+            ↶
+          </Button>
+          <Button variant="ghost" onClick={handleRedo} title="重做 (Ctrl+Y)">
+            ↷
+          </Button>
+          <Button variant="secondary" onClick={() => setOpen((v) => !v)} title="设置 (Ctrl+,)">
+            {STRINGS.configButton}
+          </Button>
+        </div>
+      </div>
+      <div style={{ height: 56 }} />
       {open && (
         <div
           style={{
             position: "fixed",
-            top: 60,
+            top: 56,
             right: 0,
-            width: 420,
-            height: "calc(100vh - 60px)",
+            width: 480,
+            height: "calc(100vh - 56px)",
             overflow: "auto",
-            background: "#1a1d24",
-            color: "#fff",
-            padding: 16,
-            boxShadow: "-4px 0 12px rgba(0,0,0,0.4)",
+            background: tokens.bg.base,
+            borderLeft: `1px solid ${tokens.border.subtle}`,
+            boxShadow: tokens.shadow.md,
             zIndex: 99998,
-            fontFamily: "system-ui, sans-serif",
+            padding: 16,
+            fontFamily: "system-ui, -apple-system, sans-serif",
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: 8,
-            }}
-          >
-            <h3 style={{ margin: 0, fontSize: 15 }}>Episode Config</h3>
-            <button
-              onClick={() => setOpen(false)}
-              style={{
-                background: "transparent",
-                color: "#fff",
-                border: "1px solid #3a4150",
-                borderRadius: 4,
-                padding: "2px 8px",
-                cursor: "pointer",
-              }}
-            >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+            <h3 style={{ margin: 0, color: tokens.fg.primary, fontSize: 15, fontWeight: 700 }}>
+              {STRINGS.panelTitle}
+            </h3>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
               ✕
-            </button>
+            </Button>
           </div>
-          <ConfigPanel config={config} onChange={setConfig} />
+          <ConfigPanel
+            config={config}
+            onChange={setConfig}
+            onLoadExample={handleLoadExample}
+            onReset={handleReset}
+            onJumpToCue={handleJumpToCue}
+          />
         </div>
       )}
+      {onboarding && <Onboarding onComplete={() => setOnboarding(false)} />}
     </>
   );
 };

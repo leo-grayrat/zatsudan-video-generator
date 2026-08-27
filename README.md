@@ -1,111 +1,113 @@
-# 多人电台视频自动生成器（Zatsudan Video Generator）
+# 多人电台工作台
 
-> 输入分轨音频 + 时间戳字幕 + 固定头像 + 视觉配置 → 一键渲染出"有设计感"的多人电台成片。
+> 把对话自动变成视频。
 
-基于 [Remotion 4.x](https://www.remotion.dev/) Studio 模式，所有视觉规律可程序化、所有样式可 DIY。
+`多人电台工作台`是一个面向多人电台 / 杂谈节目创作者的可视化工具。准备好分轨音频和头像，它就能自动生成一段"看起来像专业剪辑过"的视频——统一字体、说话人配色、当前说话人高亮、字幕样式，全都帮你排好。
 
-## 特性
+<!-- TODO: 添加截图 -->
 
-- 4 种头像布局（水平 / 垂直 / 主C+副 / 弧形）
-- 2 种当前说话人高亮（缩放+亮度 / 发光+他人调灰）
-- 3 种字幕样式（底栏彩色条 / 姓名+台词双层 / Galgame 式）
-- 4 种可插拔背景（纯色 / 渐变 / 静态图 / 动态噪点）
-- 说话人语音**波形**（头像下方 / 字幕上方）
-- Studio 内置可视化配置面板，支持字段级调样式 + **导入 / 导出 JSON**
-- 画幅、分辨率、FPS 全部可调（默认 1920×1080 30fps）
-- 字幕输入：SRT / VTT / JSON（自写解析器，零依赖）
-- 字体：每名说话人可独立指定 `fontFamily`
+## 为什么做这个
 
-## 快速开始
+- 每期节目都要在剪辑软件里重复设置字号、颜色、字幕位置
+- 不同期节目视觉风格飘忽，观众记不住
+- 字幕和头像需要逐帧对齐，机械又容易错
+- 想做的效果好，但不想学剪辑软件
 
+## 3 步上手
+
+**1. 安装**
 ```bash
-# 1) 安装
 npm install
+```
 
-# 2) 准备素材（在 public/ 下）
+**2. 准备素材（放进 public/）**
+```
 public/
-  audio/a.wav
-  audio/b.wav
-  avatars/a.png
-  avatars/b.png
-  # 字幕文件用 examples/episode.example.json 的结构
+  audio/a.wav        # 说话人 A 的分轨音频
+  audio/b.wav        # 说话人 B 的分轨音频
+  avatars/a.png      # 说话人 A 的头像
+  avatars/b.png      # 说话人 B 的头像
+  subtitles.vtt      # 字幕文件（SRT/VTT/JSON 都行）
+```
 
-# 3) 编辑配置（可手写 JSON，或启动 Studio 后用面板编辑）
-#    examples/episode.example.json
-
-# 4) 混音 + 预计算波形（依赖本机 ffmpeg / ffprobe）
-npm run premix -- examples/episode.example.json
-# 产物：public/mixed.wav + public/waveforms/<speakerId>.json
-
-# 5) 启动 Studio（预览 + 调样式）
+**3. 编辑配置 → 渲染成片**
+```bash
+# 启动可视化工作台，浏览器里调样式
 npm run studio
 
-# 6) 渲染成片
+# 或直接渲染出 mp4
+npm run premix -- examples/episode.example.json
 npm run build -- out/episode.mp4
 ```
 
-## 输入格式
+打开浏览器后，点右上角「⚙ 设置」，按 5 步引导配置说话人 → 音轨 → 台词 → 风格。配置自动保存到本地。
 
-### 字幕：3 种皆可
+## 特性
 
-- **SRT**（`spk-1: 大家好...` 这种"说话人前缀: 文本"格式被解析为 speakerId）
-- **VTT**：同上
-- **JSON**：
-  ```json
-  [{ "start": 0, "end": 3.5, "speakerId": "spk-1", "text": "大家好" }]
-  ```
+- 🎨 **4 种头像布局** —— 水平 / 垂直 / 主C+副 / 弧形，适配 2 到 8 个说话人
+- ✨ **2 种当前说话人高亮** —— 缩放提亮 / 发光调暗，自带 150ms 缓出过渡
+- 💬 **3 种字幕样式** —— 底栏彩色条 / 姓名+台词双层 / Galgame 式（可 DIY 字体）
+- 🖼 **4 种可插拔背景** —— 纯色 / 渐变 / 静态图 / 动态噪点
+- 〰️ **语音波形** —— 显示在头像下方或字幕上方，按帧插值
+- 📥 **字幕一键导入** —— SRT / VTT / JSON 自动解析，支持每行「说话人: 台词」格式
+- ↶ **撤销 / 重做** —— ⌘+Z / ⌘+Y，栈深度 50
+- 💾 **自动保存** —— 每次改动都写 localStorage，刷新不丢
+- 📤 **JSON 导入导出** —— 配置可版本化、团队共享、批量改
 
-### 音频
-- 每人一条 wav/mp3，路径写在 `tracks[].file`
-- `gainDb` 可逐轨调音量
+## 输入示例
 
-### 头像
-- 任意静态图（png/jpg），路径写在 `speakers[].avatar`，运行时由 Remotion `staticFile()` 加载
-- 必须是**正方形或近正方形**，自动裁切
-
-### 视觉配置
-详见 `examples/episode.example.json` 全部字段；Studio 内右上角"⚙ Config"按钮可视化编辑。
-
-## 视觉规律（自动生成不"贴图感"的核心）
-
-- 当前说话人 150ms 缓出过渡，切换有 80ms 交叉
-- 字幕条 60% 不透明度说话人颜色 + 文字 100% 对比
-- 姓名色与头像高亮色统一引用同一字段
-- 背景层 → 头像层 → 字幕层 z 轴永远不变
-- 所有过渡用 Material 标准 bezier(0.4, 0, 0.2, 1)
-- 波形按帧插值，70% 透明叠加
-
-## 目录结构
-
-```
-src/
-  Root.tsx                  Remotion Composition 根
-  index.ts                  registerRoot + 挂载 ConfigPanel
-  compositions/Episode.tsx  单期视频主组合
-  components/
-    BackgroundLayer.tsx     4 模式背景
-    CaptionBar/Named/Galgame.tsx   3 模式字幕
-    SpeakerAvatar.tsx       头像（2 模式高亮）
-    SpeakerLayout.tsx       头像布局（4 模式）
-    WaveformBar.tsx         波形条
-  schema/episodeSchema.ts   Zod 校验
-  captions/                 SRT/VTT/JSON 解析
-  studio/                   Studio ConfigPanel + 字段
-scripts/premix.mjs          分轨混音 + 波形预计算
-examples/                   示例 JSON/SRT/VTT
+```json
+{
+  "meta": { "title": "第 1 期", "episodeNo": 1, "date": "2026-08-27", "fps": 30, "width": 1920, "height": 1080 },
+  "speakers": [
+    { "id": "spk-1", "name": "A", "color": "#ff6b6b", "avatar": "avatars/a.png", "fontFamily": "Noto Sans CJK SC" },
+    { "id": "spk-2", "name": "B", "color": "#4ecdc4", "avatar": "avatars/b.png", "fontFamily": "Noto Sans CJK SC" }
+  ],
+  "tracks": [
+    { "speakerId": "spk-1", "file": "audio/a.wav" },
+    { "speakerId": "spk-2", "file": "audio/b.wav" }
+  ],
+  "cues": [
+    { "start": 0, "end": 3.5, "speakerId": "spk-1", "text": "大家好，欢迎来到本期电台节目。" },
+    { "start": 3.5, "end": 7, "speakerId": "spk-2", "text": "今天我们来聊聊最近的游戏。" }
+  ],
+  "style": {
+    "layout": "horizontal",
+    "highlight": "scaleBrightness",
+    "caption": "bar",
+    "background": { "type": "gradient", "colorFrom": "#1a1d24", "colorTo": "#2a2233", "angle": 180 },
+    "waveform": { "enabled": true, "position": "aboveCaption", "height": 60, "color": "#ffffff" }
+  }
+}
 ```
 
-## 不在首期范围
+## 首期不包含
 
-- BGM 混音（由用户在外部工具合成后作为额外分轨提供）
+- BGM 混音（在外部工具合成后作为额外分轨提供）
 - 片头 / 片尾 / 章节标记
-- 字幕自动转写（需 STT）
+- 字幕自动转写（需要 STT）
 - 头像表情 / 姿势切换
 - 多平台发布分发
 
 ## 路线图
 
-- v0.2：Studio 自定义面板 API（替换当前的 `localStorage` 桥接）
-- v0.3：Karaoke 逐字字幕
-- v0.4：头像表情/姿势分轨切换
-- v0.5：片头片尾 + 章节标记
+- v0.2：Karaoke 逐字字幕
+- v0.3：头像表情 / 姿势分轨切换
+- v0.4：片头片尾 + 章节标记
+- v0.5：Studio 原生面板 API（替换 localStorage 桥接）
+
+## 开发者命令
+
+```bash
+npm install            # 安装依赖
+npm run studio         # 启动可视化工作台（Remotion Studio）
+npm run premix -- <json>  # 分轨混音 + 预计算波形
+npm run build -- out.mp4  # 渲染成片
+npm run lint           # 类型检查
+```
+
+需要本机安装 `ffmpeg` 和 `ffprobe`（premix 步骤依赖）。
+
+## 反馈
+
+欢迎在 GitHub Issues 提需求和 bug。优先级最高的下一个功能是「BGM 混音 + 自动坜底」。

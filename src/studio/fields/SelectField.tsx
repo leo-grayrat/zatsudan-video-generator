@@ -1,5 +1,6 @@
 import React from "react";
 import { FieldProps } from "./ColorField";
+import { inputBase, labelBase, fieldRow } from "../tokens";
 
 export interface SelectFieldProps<T extends string> extends FieldProps<T> {
   options: { value: T; label: string }[];
@@ -12,19 +13,12 @@ export function SelectField<T extends string>({
   options,
 }: SelectFieldProps<T>) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 8 }}>
-      <label style={{ fontSize: 12, opacity: 0.8 }}>{label}</label>
+    <div style={fieldRow}>
+      <label style={labelBase}>{label}</label>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as T)}
-        style={{
-          background: "#0f1217",
-          color: "#fff",
-          border: "1px solid #2a2f3a",
-          borderRadius: 4,
-          padding: "4px 6px",
-          fontSize: 13,
-        }}
+        style={{ ...inputBase, appearance: "none", cursor: "pointer" }}
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>

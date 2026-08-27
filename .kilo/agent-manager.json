@@ -56,11 +56,59 @@
     "ses_fbe4f9234ffe4VcJGEmaui6w09": {
       "worktreeId": null,
       "createdAt": "2026-08-27T05:27:56.657Z"
+    },
+    "ses_fbe4c18d9ffeOM7UZp0WzrzHzO": {
+      "worktreeId": null,
+      "createdAt": "2026-08-27T05:31:44.351Z"
+    },
+    "ses_fbe4c17f6ffeHsoa4KN3OQMibC": {
+      "worktreeId": null,
+      "createdAt": "2026-08-27T05:31:44.570Z"
+    },
+    "ses_fbe4c174cffeKpO0eWqJrCyQvH": {
+      "worktreeId": null,
+      "createdAt": "2026-08-27T05:31:44.767Z"
+    },
+    "ses_fbe4c1684ffeddXegoTMhT1wTb": {
+      "worktreeId": null,
+      "createdAt": "2026-08-27T05:31:44.917Z"
+    },
+    "ses_fbe4c15dfffe0s3qRcMs3TxlMW": {
+      "worktreeId": null,
+      "createdAt": "2026-08-27T05:31:45.081Z"
+    },
+    "ses_fbe4c1555ffeeOHrUJGGP4ghjb": {
+      "worktreeId": null,
+      "createdAt": "2026-08-27T05:31:45.238Z"
+    },
+    "ses_fbe485e87ffexgD5rqa8uPrzuN": {
+      "worktreeId": null,
+      "createdAt": "2026-08-27T05:35:48.620Z"
+    },
+    "ses_fbe485ca5ffe4cOKBtQ4xjYWfs": {
+      "worktreeId": null,
+      "createdAt": "2026-08-27T05:35:49.102Z"
+    },
+    "ses_fbe485c1dffeTDuWzyAU9A7GBx": {
+      "worktreeId": null,
+      "createdAt": "2026-08-27T05:35:49.263Z"
+    },
+    "ses_fbe485b75ffee2eHzDqENy6QxK": {
+      "worktreeId": null,
+      "createdAt": "2026-08-27T05:35:49.408Z"
+    },
+    "ses_fbe485aeaffeVrx8qpuD7XsY7V": {
+      "worktreeId": null,
+      "createdAt": "2026-08-27T05:35:49.566Z"
+    },
+    "ses_fbe485a13ffe3007zcUD8ahxjC": {
+      "worktreeId": null,
+      "createdAt": "2026-08-27T05:35:49.758Z"
     }
   },
   "tabOrder": {
     "local": [
-      "pending:a86a9694-9e53-44ba-ba8d-72f22dc187dc"
+      "pending:0eb89c50-21ca-4b43-bc36-3d66e1e20b9c"
     ]
   },
   "sessionsCollapsed": true
