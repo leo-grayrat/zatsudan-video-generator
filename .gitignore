@@ -1,7 +1,9 @@
 node_modules/
 out/
 public/mixed.*
+public/mixed.meta.json
 public/waveforms/
 .cache/
 *.log
 .DS_Store
+.kilo/

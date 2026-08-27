@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   AbsoluteFill,
   Audio,
@@ -10,27 +10,24 @@ import {
 import { z } from "zod";
 import { episodeSchema } from "../schema/episodeSchema";
 import type { EpisodeConfig, Speaker } from "../types";
+import { DEFAULT_CONFIG } from "../Root";
 import { BackgroundLayer } from "../components/BackgroundLayer";
 import { CaptionBar } from "../components/CaptionBar";
 import { CaptionNamed } from "../components/CaptionNamed";
 import { CaptionGalgame } from "../components/CaptionGalgame";
 import { SpeakerLayout } from "../components/SpeakerLayout";
+import { SpeakerAvatar } from "../components/SpeakerAvatar";
 import { WaveformBar } from "../components/WaveformBar";
 
-const isStudio =
-  typeof process !== "undefined" && process.env?.NODE_ENV !== "production";
+const isStudio = typeof process !== "undefined" && process.env?.NODE_ENV !== "production";
 
 function resolveProps(raw: unknown): EpisodeConfig {
   if (isStudio) {
     const result = episodeSchema.safeParse(raw ?? {});
-    if (result.success) {
-      return result.data as EpisodeConfig;
-    }
+    if (result.success) return result.data as EpisodeConfig;
     const fallback = episodeSchema.safeParse({});
-    if (fallback.success) {
-      return fallback.data as EpisodeConfig;
-    }
-    return raw as EpisodeConfig;
+    if (fallback.success) return fallback.data as EpisodeConfig;
+    return DEFAULT_CONFIG;
   }
   return raw as EpisodeConfig;
 }
@@ -49,78 +46,104 @@ export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
 
+  // 响应来自 StudioConfigPanel 的配置变化（仅在 isStudio 下监听）
+  const [override, setOverride] = useState<EpisodeConfig | null>(null);
+  useEffect(() => {
+    if (!isStudio) return;
+    const handler = (e: Event) => {
+      const ce = e as CustomEvent<EpisodeConfig>;
+      setOverride(ce.detail);
+    };
+    window.addEventListener("episodeConfigChange", handler);
+    return () => window.removeEventListener("episodeConfigChange", handler);
+  }, []);
+
+  const effective: EpisodeConfig = override ?? props;
+
   const currentTimeSec = frame / fps;
-  const activeCue = props.cues.find(
+  const activeCue = effective.cues.find(
     (c) => currentTimeSec >= c.start && currentTimeSec < c.end,
   );
   const currentSpeakerId: string | null = activeCue?.speakerId ?? null;
   const currentSpeaker: Speaker | undefined =
-    props.speakers.find((s) => s.id === currentSpeakerId) ?? undefined;
+    effective.speakers.find((s) => s.id === currentSpeakerId) ?? undefined;
 
-  const durationSec = computeDurationSec(props.cues);
-  const totalFrames = Math.max(1, Math.round(durationSec * props.meta.fps));
+  const durationSec = computeDurationSec(effective.cues);
+  const totalFrames = Math.max(1, Math.round(durationSec * effective.meta.fps));
 
-  const { style, background, waveform, caption } = props.style;
+  const { layout, highlight, caption, background, waveform } = effective.style;
+
+  // 波形位置（从 width 居中，向下偏 caption 上方或头像下方）
+  const waveformX = width / 2;
+  const waveformY = caption === "galgame"
+    ? height - 48 - 220 - 20
+    : height - 48 - 140;
 
   return (
     <AbsoluteFill>
       <Sequence from={0} durationInFrames={totalFrames}>
         <BackgroundLayer
           config={background}
-          width={props.meta.width}
-          height={props.meta.height}
+          width={effective.meta.width}
+          height={effective.meta.height}
         />
 
         <SpeakerLayout
-          speakers={props.speakers}
+          speakers={effective.speakers}
           currentSpeakerId={currentSpeakerId}
-          layout={style}
-          highlight={props.style.highlight}
+          layout={layout}
+          highlight={highlight}
           width={width}
           height={height}
-        />
+        >
+          {(p) => <SpeakerAvatar {...p} />}
+        </SpeakerLayout>
 
-        {waveform.enabled && waveform.position === "underAvatar" && (
+        {waveform.enabled && waveform.position === "underAvatar" && currentSpeaker && (
           <WaveformBar
-            src={staticFile("mixed.wav")}
-            width={width}
+            speakerId={currentSpeaker.id}
+            fps={fps}
+            width={Math.min(width * 0.6, 720)}
             height={waveform.height}
             color={waveform.color}
+            position={{ x: waveformX, y: height * 0.55 }}
           />
         )}
 
         {caption === "bar" && (
           <CaptionBar
-            cues={props.cues}
-            speakers={props.speakers}
+            cues={effective.cues}
+            speakers={effective.speakers}
             currentTimeSec={currentTimeSec}
             width={width}
           />
         )}
         {caption === "named" && (
           <CaptionNamed
-            cues={props.cues}
-            speakers={props.speakers}
+            cues={effective.cues}
+            speakers={effective.speakers}
             currentTimeSec={currentTimeSec}
             width={width}
           />
         )}
         {caption === "galgame" && (
           <CaptionGalgame
-            cues={props.cues}
-            speakers={props.speakers}
+            cues={effective.cues}
+            speakers={effective.speakers}
             currentTimeSec={currentTimeSec}
             width={width}
             height={height}
           />
         )}
 
-        {waveform.enabled && waveform.position === "aboveCaption" && (
+        {waveform.enabled && waveform.position === "aboveCaption" && currentSpeaker && (
           <WaveformBar
-            src={staticFile("mixed.wav")}
-            width={width}
+            speakerId={currentSpeaker.id}
+            fps={fps}
+            width={Math.min(width * 0.6, 720)}
             height={waveform.height}
             color={waveform.color}
+            position={{ x: waveformX, y: waveformY }}
           />
         )}
 
@@ -140,11 +163,10 @@ export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
             pointerEvents: "none",
           }}
         >
-          {props.cues.map((c, i) => {
-            const speaker = props.speakers.find((s) => s.id === c.speakerId);
+          {effective.cues.map((c, i) => {
+            const speaker = effective.speakers.find((s) => s.id === c.speakerId);
             const left = (c.start / Math.max(durationSec, 0.0001)) * 100;
-            const w =
-              ((c.end - c.start) / Math.max(durationSec, 0.0001)) * 100;
+            const w = ((c.end - c.start) / Math.max(durationSec, 0.0001)) * 100;
             return (
               <div
                 key={i}

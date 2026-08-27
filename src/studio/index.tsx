@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
+import ReactDOM from "react-dom/client";
 import { ConfigPanel } from "./ConfigPanel";
+import { DEFAULT_CONFIG } from "../Root";
 import type { EpisodeConfig } from "../types";
 
 declare global {
@@ -10,49 +12,64 @@ declare global {
 
 const STORAGE_KEY = "episodeConfig";
 
-const DEFAULT_CONFIG: EpisodeConfig = {
-  meta: { title: "Untitled", episodeNo: 1, date: "", fps: 30, width: 1920, height: 1080 },
-  speakers: [],
-  tracks: [],
-  cues: [],
-  style: {
-    layout: "horizontal",
-    highlight: "scaleBrightness",
-    caption: "bar",
-    background: { type: "solid", color: "#101418" },
-    waveform: { enabled: false, position: "aboveCaption", height: 40, color: "#ffffff" },
-  },
-};
-
 function loadConfig(): EpisodeConfig {
   if (typeof window === "undefined") return DEFAULT_CONFIG;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw) as EpisodeConfig;
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<EpisodeConfig>;
+      return mergeConfig(DEFAULT_CONFIG, parsed);
+    }
   } catch {
     // ignore
   }
   return DEFAULT_CONFIG;
 }
 
-export const StudioMount: React.FC = () => {
+function mergeConfig(base: EpisodeConfig, patch: Partial<EpisodeConfig>): EpisodeConfig {
+  return {
+    ...base,
+    ...patch,
+    meta: { ...base.meta, ...(patch.meta ?? {}) },
+    speakers: patch.speakers ?? base.speakers,
+    tracks: patch.tracks ?? base.tracks,
+    cues: patch.cues ?? base.cues,
+    style: {
+      ...base.style,
+      ...(patch.style ?? {}),
+      background: { ...base.style.background, ...(patch.style?.background ?? {}) },
+      waveform: { ...base.style.waveform, ...(patch.style?.waveform ?? {}) },
+    },
+  };
+}
+
+const StudioConfigPanel: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [config, setConfig] = useState<EpisodeConfig>(() => loadConfig());
 
-  // TODO: replace with Studio custom panel API (window.remotionStudioChannel / context).
   useEffect(() => {
     window.__episodeConfig = config;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
     } catch {
-      // ignore quota errors
+      // ignore quota
     }
-  }, [config]);
-
-  // TODO: Episode.tsx should subscribe via Studio API. Temporary: notify via custom event.
-  useEffect(() => {
     window.dispatchEvent(new CustomEvent("episodeConfigChange", { detail: config }));
   }, [config]);
+
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          setConfig(mergeConfig(DEFAULT_CONFIG, JSON.parse(e.newValue)));
+        } catch {
+          // ignore
+        }
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   return (
     <>
@@ -62,7 +79,7 @@ export const StudioMount: React.FC = () => {
           position: "fixed",
           top: 12,
           right: 12,
-          zIndex: 9999,
+          zIndex: 99999,
           background: "#2a2f3a",
           color: "#fff",
           border: "1px solid #3a4150",
@@ -70,6 +87,7 @@ export const StudioMount: React.FC = () => {
           padding: "6px 12px",
           fontSize: 13,
           cursor: "pointer",
+          fontFamily: "system-ui, sans-serif",
         }}
       >
         ⚙ Config
@@ -87,7 +105,8 @@ export const StudioMount: React.FC = () => {
             color: "#fff",
             padding: 16,
             boxShadow: "-4px 0 12px rgba(0,0,0,0.4)",
-            zIndex: 9998,
+            zIndex: 99998,
+            fontFamily: "system-ui, sans-serif",
           }}
         >
           <div
@@ -120,4 +139,19 @@ export const StudioMount: React.FC = () => {
   );
 };
 
-export default StudioMount;
+export function mountStudioConfigPanel(): void {
+  if (typeof document === "undefined") return;
+  let host = document.getElementById("studio-config-root");
+  if (!host) {
+    host = document.createElement("div");
+    host.id = "studio-config-root";
+    document.body.appendChild(host);
+  }
+  ReactDOM.createRoot(host).render(
+    <React.StrictMode>
+      <StudioConfigPanel />
+    </React.StrictMode>,
+  );
+}
+
+export default StudioConfigPanel;
