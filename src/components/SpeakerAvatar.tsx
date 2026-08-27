@@ -1,5 +1,5 @@
 import React from "react";
-import { Img, staticFile, useCurrentFrame, interpolate, Easing, spring, useCurrentScale } from "remotion";
+import { Img, staticFile, useCurrentFrame, interpolate, Easing } from "remotion";
 import type { HighlightKind, Speaker } from "../types";
 import { STANDARD_EASE } from "../types";
 
