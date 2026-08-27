@@ -41,6 +41,17 @@ function computeDurationSec(cues: { end: number }[]): number {
   return max;
 }
 
+const MasterAudio: React.FC = () => {
+  const [exists, setExists] = useState<boolean | null>(null);
+  useEffect(() => {
+    void fetch(staticFile("mixed.wav"), { method: "HEAD" })
+      .then((r) => setExists(r.ok))
+      .catch(() => setExists(false));
+  }, []);
+  if (exists === null || !exists) return null;
+  return <Audio src={staticFile("mixed.wav")} />;
+};
+
 export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
   const props = resolveProps(rawProps);
   const frame = useCurrentFrame();
@@ -147,7 +158,7 @@ export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
           />
         )}
 
-        <Audio src={staticFile("mixed.wav")} />
+        <MasterAudio />
       </Sequence>
 
       {isStudio && (

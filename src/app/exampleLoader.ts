@@ -1,6 +1,6 @@
-import exampleJson from "../../examples/episode.example.json";
 import type { EpisodeConfig } from "../types";
 import { episodeSchema } from "../schema/episodeSchema";
+import exampleJson from "../../examples/episode.example.json";
 
 export function loadExample(): EpisodeConfig {
   const result = episodeSchema.safeParse(exampleJson);

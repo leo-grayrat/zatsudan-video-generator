@@ -12,6 +12,9 @@
     "remotion:studio": "remotion studio",
     "remotion:render": "remotion render Episode out/episode.mp4",
     "premix": "node scripts/premix.mjs",
+    "demo:audio": "node scripts/demo-audio.mjs",
+    "demo:waveform": "node scripts/precompute-waveforms.mjs",
+    "demo": "npm run demo:audio && npm run demo:waveform",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
