@@ -146,8 +146,9 @@ export const Workbench: React.FC<Props> = ({ config, onChange, onToast, onShowWi
         setRenderState({ kind: "done", jobId: id, sizeBytes: result.sizeBytes });
         onToast(STRINGS.workbench.renderDone, "success");
       } else {
-        setRenderState({ kind: "failed", error: result.error ?? "unknown" });
-        onToast(STRINGS.workbench.renderFailed(result.error ?? ""), "error");
+        const err = result.error ?? "unknown";
+        setRenderState({ kind: "failed", error: err });
+        onToast(STRINGS.workbench.renderFailed(err), "error");
       }
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);

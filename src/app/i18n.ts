@@ -14,7 +14,7 @@ export const STRINGS = {
   hero: {
     eyebrow: "新刊 · 多人电台工作台",
     headline: "把一段对话，排成一段视频。",
-    lede: "导入每位说话人的分轨音频与头像，依次走完节目信息、说话人、台词与画面四步，最后按一下「印刊」，得到一段可以直接发布的成片。",
+    lede: "按顺序完成节目信息、说话人、台词与画面四步，最后按一下「印刊」，得到一段可以直接发布的成片。",
     ctaPrimary: "开始排版",
     ctaSecondary: "看 30 秒范例",
     sections: [
@@ -45,7 +45,7 @@ export const STRINGS = {
         title: "说话人",
         icon: "II.",
         body: "为每位嘉宾起一个名字、挑一个代表色，再关联一条分轨音频。",
-        hint: "颜色会同时出现在头像高亮、字幕条与波形上；同色系用着会撞色。",
+        hint: "颜色会同时出现在头像高亮、字幕条与波形上；相近的颜色容易混在一起，建议拉开色相差距。",
       },
       {
         title: "台词",
@@ -85,7 +85,7 @@ export const STRINGS = {
     unmuteLabel: "取消静音",
     importButton: "导入配置",
     exportButton: "导出配置",
-    renderButton: "印刊 → mp4",
+    renderButton: "印刊成 mp4",
     renderShortButton: "印刊",
     presetBadge: "四套预设",
     presetLoad: "应用预设",
@@ -93,22 +93,22 @@ export const STRINGS = {
     resetButton: "恢复默认",
     statusSaved: "已自动存到本地",
     renderStartHint: "开始渲染一段 mp4，通常 30 秒到 2 分钟。",
-    renderQueued: "排队中，前面还有 {n} 个任务。",
-    renderRunning: "正在渲染…已经 {elapsed}。可以最小化窗口，渲染完会有提示。",
+    renderQueued: (n: number) => `排队中，前面还有 ${n} 个任务。`,
+    renderRunning: (elapsed: string) => `正在渲染…已经 ${elapsed}。可以最小化窗口，渲染完会有提示。`,
     renderDone: "已印好！下载链接已生成。",
-    renderFailed: "渲染失败：{error}",
+    renderFailed: (error: string) => `渲染失败：${error}`,
     renderNoFfmpeg: "渲染服务没检测到 ffmpeg。请先安装 ffmpeg 后再试。",
     renderNoServer: "渲染服务没启动。先在终端跑 `npm run dev:all`，或单独跑 `node server/render-server.mjs`。",
     renderConfirmTitle: "准备印刊",
-    renderConfirmBody: "将根据当前配置渲染一段 mp4。视时长与机器性能，可能需要 30 秒到几分钟。",
-    renderStart: "开始渲染",
+    renderConfirmBody: "将根据当前配置印出一段 mp4。视时长与机器性能，可能需要 30 秒到几分钟。",
+    renderStart: "开始印刊",
     renderCancel: "等一下",
   },
 
   fields: {
     add: "添加",
     remove: "删",
-    confirmRemove: (name: string) => `删掉「${name}」？此操作可撤销（Ctrl+Z）。`,
+    confirmRemove: (name: string) => `删掉「${name}」？可以撤销（Ctrl+Z）。`,
   },
 
   meta: {
@@ -238,11 +238,12 @@ export const STRINGS = {
 
   shortcut: {
     title: "快捷键",
+    isMac: typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform),
     items: [
-      { key: "Ctrl/⌘ + Z", desc: "撤销" },
-      { key: "Ctrl/⌘ + Y", desc: "重做" },
-      { key: "Ctrl/⌘ + S", desc: "手动保存" },
-      { key: "Ctrl/⌘ + Enter", desc: "进入下一步 / 触发印刊" },
+      { key: "{mod} + Z", desc: "撤销" },
+      { key: "{mod} + Y", desc: "重做" },
+      { key: "{mod} + S", desc: "手动保存" },
+      { key: "{mod} + Enter", desc: "进入下一步 / 触发印刊" },
       { key: "Space", desc: "播放 / 暂停预览" },
     ],
   },

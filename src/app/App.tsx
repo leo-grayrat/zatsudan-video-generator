@@ -222,12 +222,15 @@ export const App: React.FC = () => {
                 <div style={{ borderTop: `${tokens.rule.hair} solid ${tokens.color.ruleSoft}`, padding: `${tokens.space[3]}px 0` }}>
                   <dt style={{ fontFamily: tokens.font.display, fontWeight: 700, fontSize: tokens.text.md, marginBottom: 4 }}>{STRINGS.shortcut.title}</dt>
                   <dd style={{ margin: 0, fontSize: tokens.text.base, color: tokens.color.inkSoft, lineHeight: 1.8 }}>
-                    {STRINGS.shortcut.items.map((s, i) => (
-                      <div key={i} style={{ display: "flex", gap: tokens.space[4] }}>
-                        <kbd style={{ background: tokens.color.paperSunken, border: `${tokens.rule.hair} solid ${tokens.color.ruleSoft}`, padding: "2px 8px", fontFamily: tokens.font.mono, minWidth: 140 }}>{s.key}</kbd>
-                        <span>{s.desc}</span>
-                      </div>
-                    ))}
+                    {STRINGS.shortcut.items.map((s, i) => {
+                      const display = s.key.replace("{mod}", STRINGS.shortcut.isMac ? "⌘" : "Ctrl");
+                      return (
+                        <div key={i} style={{ display: "flex", gap: tokens.space[4] }}>
+                          <kbd style={{ background: tokens.color.paperSunken, border: `${tokens.rule.hair} solid ${tokens.color.ruleSoft}`, padding: "2px 8px", fontFamily: tokens.font.mono, minWidth: 140 }}>{display}</kbd>
+                          <span>{s.desc}</span>
+                        </div>
+                      );
+                    })}
                   </dd>
                 </div>
               </dl>
