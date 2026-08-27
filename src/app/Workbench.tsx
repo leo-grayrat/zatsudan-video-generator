@@ -161,7 +161,14 @@ export const Workbench: React.FC<Props> = ({ config, onChange, onToast, onShowWi
   const subtitleRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "260px 1fr 380px", height: "100%", background: tokens.color.paper }}>
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "minmax(220px, 260px) minmax(0, 1fr) minmax(320px, 380px)",
+        height: "100%",
+        background: tokens.color.paper,
+      }}
+    >
       {/* Left: 目录（N6 masthead vibe · 罗马数字章节号） */}
       <aside
         style={{
@@ -229,7 +236,7 @@ export const Workbench: React.FC<Props> = ({ config, onChange, onToast, onShowWi
           >
             第五节
           </div>
-          <Button variant="primary" onClick={() => setConfirmOpen(true)} style={{ width: "100%" }} disabled={renderState.kind === "queued" || renderState.kind === "running"}>
+          <Button variant="primary" onClick={() => setConfirmOpen(true)} style={{ width: "100%", padding: "14px 18px", fontSize: tokens.text.md }} disabled={renderState.kind === "queued" || renderState.kind === "running"}>
             {renderState.kind === "running" ? "印刊中…" : STRINGS.workbench.renderButton}
           </Button>
           <RenderStatus state={renderState} />
@@ -311,7 +318,7 @@ export const Workbench: React.FC<Props> = ({ config, onChange, onToast, onShowWi
           </div>
         </div>
 
-        <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: tokens.space[8], overflow: "hidden" }}>
+        <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: tokens.space[5], overflow: "hidden" }}>
           <div
             style={{
               maxWidth: "100%",
