@@ -2,7 +2,7 @@ import type { Cue } from "../types";
 import { parseSrt, parseVtt } from "../captions/parseSrtVtt";
 import { parseJson } from "../captions/parseJson";
 
-export async function importSubtitleFile(file: File, defaultSpeaker = "spk-1"): Promise<Cue[]> {
+export async function importSubtitleFile(file: File, defaultSpeaker = "speaker1"): Promise<Cue[]> {
   const text = await file.text();
   const name = file.name.toLowerCase();
   try {

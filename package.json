@@ -4,26 +4,29 @@
   "private": true,
   "description": "多人电台/聊天节目视频自动生成器（Remotion Studio）",
   "scripts": {
-    "studio": "remotion studio",
-    "build": "remotion render Episode out/episode.mp4",
-    "build:all": "remotion render all",
+    "dev": "vite",
+    "build:app": "vite build",
+    "preview": "vite preview",
+    "remotion:studio": "remotion studio",
+    "remotion:render": "remotion render Episode out/episode.mp4",
     "premix": "node scripts/premix.mjs",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "@remotion/cli": "4.0.250",
     "@remotion/media-utils": "4.0.250",
     "@remotion/noise": "4.0.250",
-    "@remotion/zod-types": "4.0.250",
+    "@remotion/player": "4.0.250",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "remotion": "4.0.250",
-    "zod": "3.23.8"
+    "zod": "3.22.3"
   },
   "devDependencies": {
     "@types/node": "20.14.10",
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",
-    "typescript": "5.5.4"
+    "@vitejs/plugin-react": "4.3.1",
+    "typescript": "5.5.4",
+    "vite": "5.4.0"
   }
 }

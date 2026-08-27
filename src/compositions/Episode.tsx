@@ -10,7 +10,7 @@ import {
 import { z } from "zod";
 import { episodeSchema } from "../schema/episodeSchema";
 import type { EpisodeConfig, Speaker } from "../types";
-import { DEFAULT_CONFIG } from "../Root";
+import { DEFAULT_CONFIG } from "../app/state";
 import { BackgroundLayer } from "../components/BackgroundLayer";
 import { CaptionBar } from "../components/CaptionBar";
 import { CaptionNamed } from "../components/CaptionNamed";

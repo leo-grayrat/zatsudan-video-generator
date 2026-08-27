@@ -1,5 +1,6 @@
 node_modules/
 out/
+dist/
 public/mixed.*
 public/mixed.meta.json
 public/waveforms/

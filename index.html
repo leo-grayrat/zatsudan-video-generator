@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>多人电台工作台 — 把对话自动变成视频</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext x='0' y='14' font-size='14'%3E🎙️%3C/text%3E%3C/svg%3E" />
+    <style>
+      :root {
+        --bg-base: #0e0f13;
+        --bg-raised: #16181f;
+        --bg-sunken: #0b0c10;
+        --fg-primary: #e8eaed;
+        --fg-secondary: #aab0bb;
+        --fg-muted: #6b7280;
+        --accent: #7c6cff;
+        --border-subtle: #23262f;
+        --border-strong: #34394a;
+        --status-error: #ff6b6b;
+        --status-warning: #f5a623;
+        --status-success: #3ecf8e;
+        --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body, #root { height: 100%; margin: 0; }
+      body {
+        background: var(--bg-base);
+        color: var(--fg-primary);
+        font-family: var(--font);
+        font-size: 14px;
+        line-height: 1.5;
+        overflow: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      button { font-family: inherit; }
+      input, select, textarea { font-family: inherit; }
+      ::-webkit-scrollbar { width: 8px; height: 8px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+      ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+      input[type="text"], input[type="number"] {
+        background: var(--bg-sunken);
+        color: var(--fg-primary);
+        border: 1px solid var(--border-subtle);
+        border-radius: 4px;
+        padding: 7px 10px;
+        font-size: 13px;
+        outline: none;
+        transition: border-color .15s ease, box-shadow .15s ease;
+        width: 100%;
+      }
+      input[type="text"]:focus, input[type="number"]:focus, select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(124,108,255,0.25);
+      }
+      select {
+        background: var(--bg-sunken);
+        color: var(--fg-primary);
+        border: 1px solid var(--border-subtle);
+        border-radius: 4px;
+        padding: 7px 10px;
+        font-size: 13px;
+        outline: none;
+        width: 100%;
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%23aab0bb' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        background-size: 8px;
+        padding-right: 28px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/index.tsx"></script>
+  </body>
+</html>
