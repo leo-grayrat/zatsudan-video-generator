@@ -158,12 +158,16 @@ export const STRINGS = {
 
   style: {
     title: "画面",
-    presetsTitle: "四套预设",
+    presetsTitle: "八套预设",
     presets: [
       { id: "default", label: "默认深色", desc: "暗底白字，稳重；适合大多数节目。" },
       { id: "warm", label: "暖意播客", desc: "暖橙渐变；适合轻松聊天。" },
       { id: "fresh", label: "清新冷色", desc: "青蓝渐变；适合科技、游戏话题。" },
       { id: "broadcast", label: "广播电台", desc: "高对比黑底；适合正式访谈。" },
+      { id: "newspaper", label: "杂志纸", desc: "Newsprint 暖米 + 衬线 + 硬边框；与 Web App 主题一致。" },
+      { id: "midnight", label: "深夜对谈", desc: "深夜蓝紫渐变 + 头像发光；适合闲聊节目。" },
+      { id: "terminal", label: "极客终端", desc: "纯黑 + 绿字符边框；适合科技播客。" },
+      { id: "riso", label: "印刷错版", desc: "Riso 印刷感：粉 + 蓝错位；适合独立杂志风。" },
     ],
     layoutTitle: "头像排法",
     layout: [

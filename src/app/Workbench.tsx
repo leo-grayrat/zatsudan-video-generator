@@ -344,6 +344,7 @@ export const Workbench: React.FC<Props> = ({ config, onChange, onToast, onShowWi
               boxShadow: `6px 6px 0 ${tokens.color.ink}`,
               position: "relative",
               background: tokens.color.paper,
+              overflow: "hidden",
               ...(previewSize.width > 0 && previewSize.height > 0
                 ? fitContain(
                     Math.max(0, previewSize.width - 40),
@@ -365,6 +366,7 @@ export const Workbench: React.FC<Props> = ({ config, onChange, onToast, onShowWi
               controls={false}
               loop
               showVolumeControls={false}
+              posterFillMode="player-size"
               inputProps={{ ...config }}
               clickToPlay={false}
               spaceKeyToPlayOrPause={false}
@@ -893,6 +895,17 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
                 padding: tokens.space[3],
                 cursor: "pointer",
                 fontFamily: tokens.font.body,
+                transition: "background .12s, border-color .12s",
+                position: "relative",
+                minHeight: 70,
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = tokens.color.paperSunken;
+                e.currentTarget.style.borderColor = tokens.color.accent;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = tokens.color.paperRaised;
+                e.currentTarget.style.borderColor = tokens.color.ink;
               }}
             >
               <div style={{ fontFamily: tokens.font.display, fontSize: tokens.text.md, fontWeight: 700, marginBottom: 2 }}>{p.label}</div>
@@ -1036,5 +1049,33 @@ const PRESET_STYLES: Record<string, EpisodeConfig["style"]> = {
     caption: "galgame",
     background: { type: "solid", color: "#000000" },
     waveform: { enabled: false, position: "off", height: 50, color: "#ffffff" },
+  },
+  newspaper: {
+    layout: "horizontal",
+    highlight: "scaleBrightness",
+    caption: "named",
+    background: { type: "solid", color: "#f6f4ee" },
+    waveform: { enabled: false, position: "off", height: 50, color: "#1a1815" },
+  },
+  midnight: {
+    layout: "arc",
+    highlight: "glowDimOthers",
+    caption: "bar",
+    background: { type: "gradient", colorFrom: "#0a0a1f", colorTo: "#1a0a3a", angle: 200 },
+    waveform: { enabled: true, position: "aboveCaption", height: 80, color: "#a78bfa" },
+  },
+  terminal: {
+    layout: "vertical",
+    highlight: "scaleBrightness",
+    caption: "galgame",
+    background: { type: "solid", color: "#0a0e0a" },
+    waveform: { enabled: false, position: "off", height: 40, color: "#3ecf8e" },
+  },
+  riso: {
+    layout: "horizontal",
+    highlight: "scaleBrightness",
+    caption: "bar",
+    background: { type: "solid", color: "#f4f0e8" },
+    waveform: { enabled: true, position: "underAvatar", height: 50, color: "#ff6b9d" },
   },
 };
