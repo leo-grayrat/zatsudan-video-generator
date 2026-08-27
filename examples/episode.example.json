@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "title": "Example Episode",
+    "episodeNo": 1,
+    "date": "2026-08-27",
+    "fps": 30,
+    "width": 1920,
+    "height": 1080
+  },
+  "speakers": [
+    {
+      "id": "spk-1",
+      "name": "A",
+      "color": "#ff6b6b",
+      "glowColor": "#ff9b9b",
+      "avatar": "avatars/a.png",
+      "fontFamily": "Noto Sans CJK SC"
+    },
+    {
+      "id": "spk-2",
+      "name": "B",
+      "color": "#4ecdc4",
+      "glowColor": "#7fe3dc",
+      "avatar": "avatars/b.png",
+      "fontFamily": "Noto Sans CJK SC"
+    }
+  ],
+  "tracks": [
+    { "speakerId": "spk-1", "file": "audio/a.wav", "gainDb": 0 },
+    { "speakerId": "spk-2", "file": "audio/b.wav", "gainDb": 0 }
+  ],
+  "cues": [
+    { "start": 0.0, "end": 3.5, "speakerId": "spk-1", "text": "大家好，欢迎来到本期电台节目。" },
+    { "start": 3.5, "end": 7.0, "speakerId": "spk-2", "text": "今天我们来聊聊最近的游戏。" },
+    { "start": 7.0, "end": 11.0, "speakerId": "spk-1", "text": "对，最近有一款独立游戏在圈内挺火的。" },
+    { "start": 11.0, "end": 15.0, "speakerId": "spk-2", "text": "画面风格很独特，剧情也很有意思。" },
+    { "start": 15.0, "end": 19.0, "speakerId": "spk-1", "text": "不过操作手感一开始会有点不习惯。" },
+    { "start": 19.0, "end": 23.0, "speakerId": "spk-2", "text": "但习惯之后会上瘾。" },
+    { "start": 23.0, "end": 27.0, "speakerId": "spk-1", "text": "推荐大家都去试试看。" },
+    { "start": 27.0, "end": 30.0, "speakerId": "spk-2", "text": "那么本期就到这里，下次见！" }
+  ],
+  "style": {
+    "layout": "horizontal",
+    "highlight": "scaleBrightness",
+    "caption": "bar",
+    "background": { "type": "gradient", "colorFrom": "#1a1d24", "colorTo": "#2a2233", "angle": 180 },
+    "waveform": { "enabled": true, "position": "aboveCaption", "height": 60, "color": "#ffffff" }
+  }
+}
