@@ -3,7 +3,7 @@
 // Nav archetype: N6 Newspaper masthead (next build rotates to N1b)
 // Footer archetype: Ft2 Inline rule (in this app, realised at the App shell level)
 
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useLayoutEffect } from "react";
 import { Player, type PlayerRef } from "@remotion/player";
 import { Episode } from "../compositions/Episode";
 import { tokens } from "./tokens";
@@ -14,6 +14,23 @@ import { loadExample } from "./exampleLoader";
 import { importSubtitleFile } from "./subtitleImport";
 import { checkServer, startRender, pollJob, downloadUrl, type JobInfo } from "./renderClient";
 import type { EpisodeConfig, Cue } from "../types";
+
+function useElementSize(ref: React.RefObject<HTMLElement>) {
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      setSize({ width: rect.width, height: rect.height });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return size;
+}
 
 type Props = {
   config: EpisodeConfig;
@@ -34,6 +51,8 @@ export const Workbench: React.FC<Props> = ({ config, onChange, onToast, onShowWi
   const [playing, setPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const playerRef = useRef<PlayerRef>(null);
+  const previewWrapRef = useRef<HTMLDivElement>(null);
+  const previewSize = useElementSize(previewWrapRef);
   const totalFrames = useDurationFrames(config);
   const duration = totalFrames / config.meta.fps;
   const [renderState, setRenderState] = useState<RenderState>({ kind: "idle" });
@@ -318,18 +337,21 @@ export const Workbench: React.FC<Props> = ({ config, onChange, onToast, onShowWi
           </div>
         </div>
 
-        <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: tokens.space[5], overflow: "hidden" }}>
+        <div ref={previewWrapRef} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: tokens.space[5], overflow: "hidden" }}>
           <div
             style={{
-              maxWidth: "100%",
-              maxHeight: "100%",
-              aspectRatio: `${config.meta.width} / ${config.meta.height}`,
-              width: "auto",
-              height: "auto",
               border: `${tokens.rule.heavy} solid ${tokens.color.ink}`,
               boxShadow: `6px 6px 0 ${tokens.color.ink}`,
               position: "relative",
               background: tokens.color.paper,
+              ...(previewSize.width > 0 && previewSize.height > 0
+                ? fitContain(
+                    Math.max(0, previewSize.width - 40),
+                    Math.max(0, previewSize.height - 40),
+                    config.meta.width,
+                    config.meta.height,
+                  )
+                : { width: 0, height: 0 }),
             }}
           >
             <Player
@@ -339,7 +361,7 @@ export const Workbench: React.FC<Props> = ({ config, onChange, onToast, onShowWi
               fps={config.meta.fps}
               compositionWidth={config.meta.width}
               compositionHeight={config.meta.height}
-              style={{ width: config.meta.width, height: config.meta.height, display: "block" }}
+              style={{ display: "block", width: "100%", height: "100%" }}
               controls={false}
               loop
               showVolumeControls={false}
@@ -592,6 +614,14 @@ function fmtTime(sec: number): string {
   const m = Math.floor(sec / 60);
   const s = Math.floor(sec % 60);
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function fitContain(containerW: number, containerH: number, compW: number, compH: number) {
+  const scale = Math.min(containerW / compW, containerH / compH);
+  return {
+    width: compW * scale,
+    height: compH * scale,
+  };
 }
 
 function useDurationFrames(config: EpisodeConfig): number {
