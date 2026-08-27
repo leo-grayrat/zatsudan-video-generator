@@ -1,0 +1,69 @@
+import { z } from "zod";
+
+export const speakerSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  color: z.string().regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, "color must be hex"),
+  glowColor: z.string().regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/).optional(),
+  avatar: z.string().min(1),
+  fontFamily: z.string().optional(),
+  fontSize: z.number().int().positive().optional(),
+  textColor: z.string().regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/).optional(),
+});
+
+export const trackSchema = z.object({
+  speakerId: z.string().min(1),
+  file: z.string().min(1),
+  gainDb: z.number().optional(),
+});
+
+export const cueSchema = z.object({
+  start: z.number().nonnegative(),
+  end: z.number().nonnegative(),
+  speakerId: z.string().min(1),
+  text: z.string(),
+}).refine((c) => c.end >= c.start, { message: "cue.end must be >= cue.start" });
+
+export const backgroundSchema = z.object({
+  type: z.enum(["solid", "gradient", "image", "noise"]),
+  color: z.string().optional(),
+  colorFrom: z.string().optional(),
+  colorTo: z.string().optional(),
+  angle: z.number().optional(),
+  image: z.string().optional(),
+  blur: z.number().optional(),
+  dim: z.number().min(0).max(1).optional(),
+  noiseScale: z.number().optional(),
+});
+
+export const waveformSchema = z.object({
+  enabled: z.boolean(),
+  position: z.enum(["underAvatar", "aboveCaption", "off"]),
+  height: z.number().int().positive(),
+  color: z.string(),
+});
+
+export const styleSchema = z.object({
+  layout: z.enum(["horizontal", "vertical", "hostWithGuests", "arc"]),
+  highlight: z.enum(["scaleBrightness", "glowDimOthers"]),
+  caption: z.enum(["bar", "named", "galgame"]),
+  background: backgroundSchema,
+  waveform: waveformSchema,
+});
+
+export const metaSchema = z.object({
+  title: z.string(),
+  episodeNo: z.number().int().positive(),
+  date: z.string(),
+  fps: z.number().int().positive(),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+});
+
+export const episodeSchema = z.object({
+  meta: metaSchema,
+  speakers: z.array(speakerSchema),
+  tracks: z.array(trackSchema),
+  cues: z.array(cueSchema),
+  style: styleSchema,
+});

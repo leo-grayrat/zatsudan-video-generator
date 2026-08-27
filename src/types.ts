@@ -1,0 +1,79 @@
+export const FPS = 30;
+export const DEFAULT_W = 1920;
+export const DEFAULT_H = 1080;
+
+export const STANDARD_EASE: [number, number, number, number] = [0.4, 0, 0.2, 1];
+
+export type LayoutKind = "horizontal" | "vertical" | "hostWithGuests" | "arc";
+export type HighlightKind = "scaleBrightness" | "glowDimOthers";
+export type CaptionKind = "bar" | "named" | "galgame";
+export type BackgroundType = "solid" | "gradient" | "image" | "noise";
+export type WaveformPosition = "underAvatar" | "aboveCaption" | "off";
+
+export interface Speaker {
+  id: string;
+  name: string;
+  color: string;
+  glowColor?: string;
+  avatar: string;
+  fontFamily?: string;
+  fontSize?: number;
+  textColor?: string;
+}
+
+export interface Track {
+  speakerId: string;
+  file: string;
+  gainDb?: number;
+}
+
+export interface Cue {
+  start: number;
+  end: number;
+  speakerId: string;
+  text: string;
+}
+
+export interface BackgroundConfig {
+  type: BackgroundType;
+  color?: string;
+  colorFrom?: string;
+  colorTo?: string;
+  angle?: number;
+  image?: string;
+  blur?: number;
+  dim?: number;
+  noiseScale?: number;
+}
+
+export interface WaveformConfig {
+  enabled: boolean;
+  position: WaveformPosition;
+  height: number;
+  color: string;
+}
+
+export interface StyleConfig {
+  layout: LayoutKind;
+  highlight: HighlightKind;
+  caption: CaptionKind;
+  background: BackgroundConfig;
+  waveform: WaveformConfig;
+}
+
+export interface EpisodeMeta {
+  title: string;
+  episodeNo: number;
+  date: string;
+  fps: number;
+  width: number;
+  height: number;
+}
+
+export interface EpisodeConfig {
+  meta: EpisodeMeta;
+  speakers: Speaker[];
+  tracks: Track[];
+  cues: Cue[];
+  style: StyleConfig;
+}

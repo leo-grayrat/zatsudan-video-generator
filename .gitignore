@@ -1,0 +1,7 @@
+node_modules/
+out/
+public/mixed.*
+public/waveforms/
+.cache/
+*.log
+.DS_Store
