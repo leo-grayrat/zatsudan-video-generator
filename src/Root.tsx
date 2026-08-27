@@ -1,6 +1,7 @@
 import React from "react";
 import { Composition } from "remotion";
-import { Episode, episodeSchema } from "./compositions/Episode";
+import { episodeSchema } from "./schema/episodeSchema";
+import { Episode } from "./compositions/Episode";
 import { FPS, DEFAULT_W, DEFAULT_H } from "./types";
 import type { EpisodeConfig } from "./types";
 
@@ -22,7 +23,7 @@ export const RemotionRoot: React.FC = () => {
   return (
     <Composition
       id="Episode"
-      component={Episode}
+      component={Episode as any}
       durationInFrames={30 * 60}
       fps={FPS}
       width={DEFAULT_W}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useCurrentFrame, staticFile, useDelayRender } from "remotion";
+import { useCurrentFrame, staticFile, delayRender, continueRender } from "remotion";
 
 interface WaveformData {
   fps: number;
@@ -35,7 +35,6 @@ const withAlpha = (color: string, alpha: number): string => {
 export const WaveformBar: React.FC<WaveformBarProps> = ({ speakerId, fps, width, height, color, position, sampleCount = 80 }) => {
   const frame = useCurrentFrame();
   const [data, setData] = useState<WaveformData | null>(null);
-  const { delayRender, continueRender } = useDelayRender();
 
   useEffect(() => {
     const handle = delayRender(`Loading waveform ${speakerId}`);
@@ -56,10 +55,9 @@ export const WaveformBar: React.FC<WaveformBarProps> = ({ speakerId, fps, width,
       });
     return () => {
       cancelled = true;
-      // 卸载时若仍未 continue，强制放行
       continueRender(handle);
     };
-  }, [speakerId, delayRender, continueRender]);
+  }, [speakerId]);
 
   // 始终占位（避免布局塌陷），无数据时全 0 高度
   const half = Math.floor(sampleCount / 2);

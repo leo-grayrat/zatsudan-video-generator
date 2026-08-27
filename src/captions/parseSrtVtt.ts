@@ -9,7 +9,7 @@ function toSec(h: string, m: string, s: string, ms: string): number {
 
 function pickSpeaker(line: string, defaultId: string): { speakerId: string; text: string } {
   const m = line.match(/^([A-Za-z0-9_\-]+):\s*(.*)$/);
-  if (m) return { speakerId: m[1], text: m[2] };
+  if (m && m[1] && typeof m[2] === "string") return { speakerId: m[1], text: m[2] };
   return { speakerId: defaultId, text: line };
 }
 
@@ -22,7 +22,7 @@ export function parseSrt(input: string, defaultSpeaker = "spk-1"): Cue[] {
     if (/^\d+$/.test(lines[0] ?? "")) i = 1;
     const timeLine = lines[i] ?? "";
     const tm = timeLine.match(TS_SRT);
-    if (!tm) continue;
+    if (!tm || !tm[1] || !tm[2] || !tm[3] || !tm[4] || !tm[5] || !tm[6] || !tm[7] || !tm[8]) continue;
     const start = toSec(tm[1], tm[2], tm[3], tm[4]);
     const end = toSec(tm[5], tm[6], tm[7], tm[8]);
     const textLines = lines.slice(i + 1).join(" ").trim();
@@ -40,8 +40,10 @@ export function parseVtt(input: string, defaultSpeaker = "spk-1"): Cue[] {
     const lines = block.split("\n");
     const timeIdx = lines.findIndex((l) => l.includes("-->"));
     if (timeIdx < 0) continue;
-    const tm = lines[timeIdx].match(TS_VTT);
-    if (!tm) continue;
+    const timeLine = lines[timeIdx];
+    if (!timeLine) continue;
+    const tm = timeLine.match(TS_VTT);
+    if (!tm || !tm[1] || !tm[2] || !tm[3] || !tm[4] || !tm[5] || !tm[6] || !tm[7] || !tm[8]) continue;
     const start = toSec(tm[1], tm[2], tm[3], tm[4]);
     const end = toSec(tm[5], tm[6], tm[7], tm[8]);
     const textLines = lines.slice(timeIdx + 1).join(" ").trim();
