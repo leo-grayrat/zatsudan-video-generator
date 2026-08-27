@@ -1050,19 +1050,12 @@ const PRESET_STYLES: Record<string, EpisodeConfig["style"]> = {
     background: { type: "solid", color: "#000000" },
     waveform: { enabled: false, position: "off", height: 50, color: "#ffffff" },
   },
-  newspaper: {
+  editorial: {
     layout: "horizontal",
     highlight: "scaleBrightness",
     caption: "named",
     background: { type: "solid", color: "#f6f4ee" },
     waveform: { enabled: false, position: "off", height: 50, color: "#1a1815" },
-  },
-  midnight: {
-    layout: "arc",
-    highlight: "glowDimOthers",
-    caption: "bar",
-    background: { type: "gradient", colorFrom: "#0a0a1f", colorTo: "#1a0a3a", angle: 200 },
-    waveform: { enabled: true, position: "aboveCaption", height: 80, color: "#a78bfa" },
   },
   terminal: {
     layout: "vertical",
@@ -1071,11 +1064,18 @@ const PRESET_STYLES: Record<string, EpisodeConfig["style"]> = {
     background: { type: "solid", color: "#0a0e0a" },
     waveform: { enabled: false, position: "off", height: 40, color: "#3ecf8e" },
   },
-  riso: {
+  pop: {
     layout: "horizontal",
     highlight: "scaleBrightness",
     caption: "bar",
     background: { type: "solid", color: "#f4f0e8" },
     waveform: { enabled: true, position: "underAvatar", height: 50, color: "#ff6b9d" },
+  },
+  lofi: {
+    layout: "vertical",
+    highlight: "scaleBrightness",
+    caption: "named",
+    background: { type: "noise", color: "#1a1815", noiseScale: 40 },
+    waveform: { enabled: true, position: "aboveCaption", height: 50, color: "#f4f0e8" },
   },
 };

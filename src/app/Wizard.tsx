@@ -24,7 +24,7 @@ export const Wizard: React.FC<Props> = ({ config, onChange, onComplete, onToast 
   const canAdvance = (s: number): boolean => {
     if (s === 0) return config.meta.title.trim().length > 0;
     if (s === 1) return config.speakers.length >= 2;
-    if (s === 2) return config.tracks.length >= config.speakers.length;
+    if (s === 2) return config.tracks.length >= Math.min(1, config.speakers.length);
     if (s === 3) return config.cues.length > 0;
     return true;
   };
@@ -208,6 +208,7 @@ export const Wizard: React.FC<Props> = ({ config, onChange, onComplete, onToast 
             {step === 1 && <Step1Speakers config={config} onChange={onChange} />}
             {step === 2 && <Step2Tracks config={config} onChange={onChange} />}
             {step === 3 && <Step3Cues config={config} onChange={onChange} onToast={onToast} />}
+            {step === 4 && <Step4Style config={config} onChange={onChange} />}
           </div>
         </div>
 
@@ -474,6 +475,91 @@ const Step3Cues: React.FC<{
       </div>
       <div style={{ marginTop: tokens.space[4], fontSize: tokens.text.xs, color: tokens.color.inkMute, lineHeight: 1.6 }}>
         💡 字幕文件里每行写 <code style={{ background: tokens.color.paperSunken, padding: "1px 4px", fontFamily: tokens.font.mono }}>speaker1: 大家好</code> 这种格式，就会自动按说话人分配。
+      </div>
+    </div>
+  );
+};
+
+const PRESET_STYLES: Record<string, EpisodeConfig["style"]> = {
+  default: {
+    layout: "horizontal", highlight: "scaleBrightness", caption: "bar",
+    background: { type: "gradient", colorFrom: "#1a1d24", colorTo: "#2a2233", angle: 180 },
+    waveform: { enabled: true, position: "aboveCaption", height: 60, color: "#ffffff" },
+  },
+  warm: {
+    layout: "horizontal", highlight: "glowDimOthers", caption: "named",
+    background: { type: "gradient", colorFrom: "#3a1f1a", colorTo: "#5a2c1a", angle: 180 },
+    waveform: { enabled: true, position: "underAvatar", height: 80, color: "#ffb380" },
+  },
+  fresh: {
+    layout: "arc", highlight: "scaleBrightness", caption: "bar",
+    background: { type: "gradient", colorFrom: "#0a2a3a", colorTo: "#1a4a5a", angle: 200 },
+    waveform: { enabled: false, position: "off", height: 50, color: "#7fe3dc" },
+  },
+  broadcast: {
+    layout: "hostWithGuests", highlight: "glowDimOthers", caption: "galgame",
+    background: { type: "solid", color: "#000000" },
+    waveform: { enabled: false, position: "off", height: 50, color: "#ffffff" },
+  },
+  editorial: {
+    layout: "horizontal", highlight: "scaleBrightness", caption: "named",
+    background: { type: "solid", color: "#f6f4ee" },
+    waveform: { enabled: false, position: "off", height: 50, color: "#1a1815" },
+  },
+  terminal: {
+    layout: "vertical", highlight: "scaleBrightness", caption: "galgame",
+    background: { type: "solid", color: "#0a0e0a" },
+    waveform: { enabled: false, position: "off", height: 40, color: "#3ecf8e" },
+  },
+  pop: {
+    layout: "horizontal", highlight: "scaleBrightness", caption: "bar",
+    background: { type: "solid", color: "#f4f0e8" },
+    waveform: { enabled: true, position: "underAvatar", height: 50, color: "#ff6b9d" },
+  },
+  lofi: {
+    layout: "vertical", highlight: "scaleBrightness", caption: "named",
+    background: { type: "noise", color: "#1a1815", noiseScale: 40 },
+    waveform: { enabled: true, position: "aboveCaption", height: 50, color: "#f4f0e8" },
+  },
+};
+
+const Step4Style: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig) => void }> = ({ config, onChange }) => {
+  const applyPreset = (style: EpisodeConfig["style"]) => {
+    onChange({ ...config, style });
+  };
+  return (
+    <div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: tokens.space[2] }}>
+        {STRINGS.style.presets.map((p) => {
+          const ps = PRESET_STYLES[p.id];
+          const active = JSON.stringify(ps) === JSON.stringify(config.style);
+          return (
+            <button
+              key={p.id}
+              onClick={() => ps && applyPreset(ps)}
+              style={{
+                textAlign: "left",
+                background: active ? tokens.color.accentSoft : tokens.color.paperRaised,
+                border: `${tokens.rule.body} solid ${active ? tokens.color.accent : tokens.color.ink}`,
+                borderRadius: 0,
+                padding: tokens.space[3],
+                cursor: "pointer",
+                fontFamily: tokens.font.body,
+                minHeight: 80,
+                position: "relative",
+              }}
+            >
+              <div style={{ fontFamily: tokens.font.display, fontSize: tokens.text.md, fontWeight: 700, marginBottom: 2 }}>
+                {p.label}
+                {active && <span style={{ marginLeft: 6, color: tokens.color.accent }}>✓</span>}
+              </div>
+              <div style={{ fontSize: tokens.text.xs, color: tokens.color.inkMute, lineHeight: 1.4 }}>{p.desc}</div>
+            </button>
+          );
+        })}
+      </div>
+      <div style={{ marginTop: tokens.space[4], fontSize: tokens.text.xs, color: tokens.color.inkMute, lineHeight: 1.6 }}>
+        💡 挑完进入工作台，每项仍可单独调整。
       </div>
     </div>
   );

@@ -27,7 +27,7 @@ export const STRINGS = {
 
   wizard: {
     badge: "新手引导",
-    title: "四步排版一段视频。",
+    title: "五步排版一段视频。",
     subtitle: "每一步只问最关键的几件事；中途可以回头改。",
     back: "上一步",
     next: "下一步",
@@ -44,20 +44,26 @@ export const STRINGS = {
       {
         title: "说话人",
         icon: "II.",
-        body: "为每位嘉宾起一个名字、挑一个代表色，再关联一条分轨音频。",
+        body: "为每位嘉宾起一个名字、挑一个代表色。",
         hint: "颜色会同时出现在头像高亮、字幕条与波形上；相近的颜色容易混在一起，建议拉开色相差距。",
       },
       {
-        title: "台词",
+        title: "音轨",
         icon: "III.",
+        body: "把每位说话人和他的分轨音频连起来。系统会自动按说话人混音。",
+        hint: "暂时没有分轨文件？至少给每位说话人填一个文件占位，后面再改。",
+      },
+      {
+        title: "台词",
+        icon: "IV.",
         body: "把字幕文件拖进来，自动按时间排好。也可以手填。",
         hint: "支持 SRT / VTT / JSON。字幕里写「说话人ID: 台词」就能自动按人切。",
       },
       {
         title: "画面",
-        icon: "IV.",
-        body: "排头像、放字幕、调背景。每改一项，左侧预览会立刻变。",
-        hint: "拿不准就先用默认深色；后期可以一改再改。",
+        icon: "V.",
+        body: "挑一套预设主题。挑完进入工作台，仍可逐项细调。",
+        hint: "拿不准就先用默认深色；进入工作台后每项都能再改。",
       },
     ],
   },
@@ -158,16 +164,16 @@ export const STRINGS = {
 
   style: {
     title: "画面",
-    presetsTitle: "八套预设",
+    presetsTitle: "八套预设主题",
     presets: [
       { id: "default", label: "默认深色", desc: "暗底白字，稳重；适合大多数节目。" },
       { id: "warm", label: "暖意播客", desc: "暖橙渐变；适合轻松聊天。" },
       { id: "fresh", label: "清新冷色", desc: "青蓝渐变；适合科技、游戏话题。" },
       { id: "broadcast", label: "广播电台", desc: "高对比黑底；适合正式访谈。" },
-      { id: "newspaper", label: "杂志纸", desc: "Newsprint 暖米 + 衬线 + 硬边框；与 Web App 主题一致。" },
-      { id: "midnight", label: "深夜对谈", desc: "深夜蓝紫渐变 + 头像发光；适合闲聊节目。" },
-      { id: "terminal", label: "极客终端", desc: "纯黑 + 绿字符边框；适合科技播客。" },
-      { id: "riso", label: "印刷错版", desc: "Riso 印刷感：粉 + 蓝错位；适合独立杂志风。" },
+      { id: "editorial", label: "杂志社论", desc: "暖米底 + 极简；与 Web App 主题一致。" },
+      { id: "terminal", label: "极客终端", desc: "纯黑 + 绿色字框；适合科技播客。" },
+      { id: "pop", label: "波普海报", desc: "米色 + 高饱和粉蓝；适合独立杂志风。" },
+      { id: "lofi", label: "低保真噪点", desc: "动态噪点背景 + 颗粒感；适合闲聊播客。" },
     ],
     layoutTitle: "头像排法",
     layout: [
