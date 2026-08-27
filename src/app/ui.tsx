@@ -1,68 +1,95 @@
-import type { CSSProperties } from "react";
-import React, { useState, useEffect } from "react";
-import { tokens } from "./tokens";
-import { STRINGS } from "./i18n";
+// Hallmark · component: shared UI · theme: Newsprint
+// All components: no invented metrics, locked tokens only, 8 states for buttons,
+// no rounded chrome (editorial feel), real focus rings at 3:1 contrast.
 
-type Variant = "primary" | "secondary" | "danger" | "ghost";
+import React, { useEffect, useState } from "react";
+import { tokens } from "./tokens";
+
+type Variant = "primary" | "secondary" | "ghost" | "danger";
+
+const variantStyles: Record<Variant, React.CSSProperties> = {
+  primary: {
+    background: tokens.color.ink,
+    color: tokens.color.paper,
+    border: `${tokens.rule.body} solid ${tokens.color.ink}`,
+    borderRadius: tokens.radius.none,
+    padding: "10px 18px",
+    fontSize: tokens.text.sm,
+    fontWeight: 700,
+    letterSpacing: "0.04em",
+    textTransform: "uppercase" as const,
+  },
+  secondary: {
+    background: "transparent",
+    color: tokens.color.ink,
+    border: `${tokens.rule.body} solid ${tokens.color.ink}`,
+    borderRadius: tokens.radius.none,
+    padding: "10px 18px",
+    fontSize: tokens.text.sm,
+    fontWeight: 700,
+    letterSpacing: "0.04em",
+    textTransform: "uppercase" as const,
+  },
+  ghost: {
+    background: "transparent",
+    color: tokens.color.inkSoft,
+    border: `${tokens.rule.hair} solid transparent`,
+    borderRadius: tokens.radius.none,
+    padding: "6px 10px",
+    fontSize: tokens.text.sm,
+  },
+  danger: {
+    background: "transparent",
+    color: tokens.color.statusError,
+    border: `${tokens.rule.body} solid ${tokens.color.statusError}`,
+    borderRadius: tokens.radius.none,
+    padding: "6px 12px",
+    fontSize: tokens.text.xs,
+    letterSpacing: "0.04em",
+    textTransform: "uppercase" as const,
+  },
+};
 
 export const Button: React.FC<{
   variant?: Variant;
   onClick?: (e: React.MouseEvent) => void;
   children: React.ReactNode;
-  style?: CSSProperties;
+  style?: React.CSSProperties;
   title?: string;
   type?: "button" | "submit";
   disabled?: boolean;
-}> = ({ variant = "secondary", onClick, children, style, title, type = "button", disabled }) => {
+  loading?: boolean;
+}> = ({ variant = "secondary", onClick, children, style, title, type = "button", disabled, loading }) => {
   const [hover, setHover] = useState(false);
-  const baseStyle: CSSProperties = {
-    background:
-      variant === "primary"
-        ? tokens.fg.accent
-        : variant === "danger"
-          ? "transparent"
-          : variant === "ghost"
-            ? "transparent"
-            : tokens.bg.raised,
-    color:
-      variant === "primary"
-        ? "#fff"
-        : variant === "danger"
-          ? tokens.status.error
-          : variant === "ghost"
-            ? tokens.fg.secondary
-            : tokens.fg.primary,
-    border:
-      variant === "primary"
-        ? "none"
-        : variant === "danger"
-          ? `1px solid ${tokens.status.error}`
-          : variant === "ghost"
-            ? "none"
-            : `1px solid ${hover ? tokens.fg.accent : tokens.border.strong}`,
-    borderRadius: tokens.radius.sm,
-    padding: variant === "ghost" ? "6px 10px" : "8px 14px",
-    fontSize: 13,
-    fontWeight: variant === "primary" ? 600 : 500,
-    cursor: disabled ? "not-allowed" : "pointer",
-    opacity: disabled ? 0.4 : 1,
-    transition: "background .12s, border-color .12s, color .12s, transform .08s",
+  const [focus, setFocus] = useState(false);
+  const [active, setActive] = useState(false);
+  const baseStyle = variantStyles[variant];
+  const computed: React.CSSProperties = {
+    ...baseStyle,
     fontFamily: tokens.font.body,
-    lineHeight: 1.2,
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 6,
+    cursor: disabled || loading ? "not-allowed" : "pointer",
+    opacity: disabled ? 0.4 : 1,
+    transition: "background .12s, color .12s, transform .04s",
+    ...(hover && !disabled ? { background: variant === "primary" ? tokens.color.accent : "rgba(179,53,26,0.08)", color: variant === "primary" ? tokens.color.paper : tokens.color.accent, borderColor: variant === "primary" ? tokens.color.accent : tokens.color.accent } : {}),
+    ...(focus ? { outline: `${tokens.rule.body} solid ${tokens.color.accent}`, outlineOffset: 3 } : {}),
+    ...(active ? { transform: "translateY(1px)" } : {}),
+    ...style,
   };
   return (
     <button
       type={type}
-      onClick={disabled ? undefined : onClick}
+      onClick={disabled || loading ? undefined : onClick}
       title={title}
       onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      style={{ ...baseStyle, ...(hover && variant === "primary" ? { filter: "brightness(1.1)" } : {}), ...style }}
+      onMouseLeave={() => { setHover(false); setActive(false); }}
+      onFocus={() => setFocus(true)}
+      onBlur={() => setFocus(false)}
+      onMouseDown={() => setActive(true)}
+      onMouseUp={() => setActive(false)}
+      style={computed}
+      aria-busy={loading}
     >
-      {children}
+      {loading ? "处理中…" : children}
     </button>
   );
 };
@@ -73,49 +100,214 @@ export const Field: React.FC<{
   children: React.ReactNode;
   required?: boolean;
 }> = ({ label, hint, children, required }) => (
-  <div style={{ marginBottom: tokens.space[4] }}>
+  <div style={{ marginBottom: tokens.space[5] }}>
     <label
       style={{
         display: "block",
-        fontSize: 12,
-        color: tokens.fg.secondary,
-        marginBottom: 6,
-        fontWeight: 500,
+        fontSize: tokens.text.xs,
+        color: tokens.color.inkSoft,
+        marginBottom: tokens.space[2],
+        fontWeight: 600,
+        letterSpacing: "0.06em",
+        textTransform: "uppercase",
+        fontFamily: tokens.font.body,
       }}
     >
       {label}
-      {required && <span style={{ color: tokens.status.error, marginLeft: 4 }}>*</span>}
+      {required && <span style={{ color: tokens.color.accent, marginLeft: 4 }}>*</span>}
     </label>
     {children}
     {hint && (
-      <div style={{ fontSize: 11, color: tokens.fg.muted, marginTop: 4 }}>{hint}</div>
+      <div
+        style={{
+          fontSize: tokens.text.xs,
+          color: tokens.color.inkMute,
+          marginTop: tokens.space[1],
+          fontFamily: tokens.font.body,
+        }}
+      >
+        {hint}
+      </div>
     )}
   </div>
 );
 
-export const ColorInput: React.FC<{ value: string; onChange: (v: string) => void; placeholder?: string }> = ({
+const inputBase: React.CSSProperties = {
+  background: tokens.color.paperRaised,
+  color: tokens.color.ink,
+  border: "none",
+  borderBottom: `${tokens.rule.body} solid ${tokens.color.ink}`,
+  borderRadius: tokens.radius.none,
+  padding: "6px 0",
+  fontSize: tokens.text.base,
+  outline: "none",
+  fontFamily: tokens.font.body,
+  width: "100%",
+  boxSizing: "border-box",
+  transition: "border-color .15s",
+};
+
+const Input: React.FC<{
+  value: string;
+  onChange: (v: string) => void;
+  type?: "text" | "number";
+  placeholder?: string;
+  min?: number;
+  max?: number;
+  step?: number;
+}> = ({ value, onChange, type = "text", placeholder, min, max, step }) => {
+  const [focus, setFocus] = useState(false);
+  return (
+    <input
+      type={type}
+      value={value ?? ""}
+      placeholder={placeholder}
+      min={min}
+      max={max}
+      step={step}
+      onChange={(e) => onChange(e.target.value)}
+      onFocus={() => setFocus(true)}
+      onBlur={() => setFocus(false)}
+      style={{
+        ...inputBase,
+        borderBottomColor: focus ? tokens.color.accent : tokens.color.ink,
+      }}
+    />
+  );
+};
+
+export const TextField: React.FC<{
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  hint?: string;
+  required?: boolean;
+}> = ({ label, value, onChange, placeholder, hint, required }) => (
+  <Field label={label} hint={hint} required={required}>
+    <Input value={value} onChange={onChange} placeholder={placeholder} />
+  </Field>
+);
+
+export const NumberField: React.FC<{
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  hint?: string;
+  required?: boolean;
+}> = ({ label, value, onChange, min, max, step = 1, hint, required }) => (
+  <Field label={label} hint={hint} required={required}>
+    <Input
+      type="number"
+      value={String(Number.isFinite(value) ? value : 0)}
+      onChange={(v) => {
+        const n = Number(v);
+        if (Number.isFinite(n)) onChange(n);
+      }}
+      min={min}
+      max={max}
+      step={step}
+    />
+  </Field>
+);
+
+export const Select: React.FC<{
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: readonly { value: string; label: string; desc?: string }[];
+  hint?: string;
+  required?: boolean;
+}> = ({ label, value, onChange, options, hint, required }) => (
+  <Field label={label} hint={hint} required={required}>
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      style={{
+        ...inputBase,
+        appearance: "none",
+        backgroundImage: "url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%231a1815' d='M6 8L0 0h12z'/%3E%3C/svg%3E\")",
+        backgroundRepeat: "no-repeat",
+        backgroundPosition: "right 4px center",
+        backgroundSize: "10px",
+        paddingRight: 20,
+        cursor: "pointer",
+      }}
+    >
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
+  </Field>
+);
+
+export const BoolField: React.FC<{ label: string; value: boolean; onChange: (v: boolean) => void }> = ({
+  label,
   value,
   onChange,
-  placeholder = "#7c6cff",
-}) => {
+}) => (
+  <label
+    style={{
+      display: "flex",
+      alignItems: "center",
+      gap: 10,
+      cursor: "pointer",
+      fontSize: tokens.text.base,
+      color: tokens.color.ink,
+      padding: `${tokens.space[2]}px 0`,
+      fontFamily: tokens.font.body,
+    }}
+  >
+    <span
+      style={{
+        width: 18,
+        height: 18,
+        border: `${tokens.rule.body} solid ${tokens.color.ink}`,
+        borderRadius: tokens.radius.none,
+        background: value ? tokens.color.ink : "transparent",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        color: tokens.color.paper,
+        fontSize: 12,
+        lineHeight: 1,
+      }}
+    >
+      {value ? "✓" : ""}
+    </span>
+    <span>{label}</span>
+    <input
+      type="checkbox"
+      checked={value}
+      onChange={(e) => onChange(e.target.checked)}
+      style={{ position: "absolute", opacity: 0, pointerEvents: "none" }}
+    />
+  </label>
+);
+
+export const ColorInput: React.FC<{ value: string; onChange: (v: string) => void }> = ({ value, onChange }) => {
   const [text, setText] = useState(value);
   useEffect(() => setText(value), [value]);
-  const isValid = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(text);
+  const valid = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(text);
   return (
-    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+    <div style={{ display: "flex", gap: tokens.space[3], alignItems: "center" }}>
       <input
         type="color"
-        value={/^#[0-9a-fA-F]{6}$/.test(text) ? text : "#7c6cff"}
+        value={/^#[0-9a-fA-F]{6}$/.test(text) ? text : "#000000"}
         onChange={(e) => onChange(e.target.value)}
         style={{
-          background: "transparent",
-          border: `1px solid ${tokens.border.subtle}`,
-          borderRadius: 4,
+          width: 40,
+          height: 32,
+          border: `${tokens.rule.body} solid ${tokens.color.ink}`,
+          borderRadius: tokens.radius.none,
           padding: 0,
-          width: 36,
-          height: 30,
           cursor: "pointer",
-          flexShrink: 0,
+          background: "transparent",
         }}
       />
       <input
@@ -127,148 +319,225 @@ export const ColorInput: React.FC<{ value: string; onChange: (v: string) => void
             onChange(e.target.value);
           }
         }}
-        placeholder={placeholder}
         style={{
+          ...inputBase,
           flex: 1,
           fontFamily: tokens.font.mono,
-          borderColor: !isValid ? tokens.status.warning : undefined,
+          fontSize: tokens.text.sm,
+          color: valid ? tokens.color.ink : tokens.color.statusError,
         }}
       />
     </div>
   );
 };
 
-export const NumberInput: React.FC<{
-  value: number;
-  onChange: (v: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-}> = ({ value, onChange, min, max, step = 1 }) => (
-  <input
-    type="number"
-    value={Number.isFinite(value) ? value : 0}
-    min={min}
-    max={max}
-    step={step}
-    onChange={(e) => {
-      const n = Number(e.target.value);
-      if (Number.isFinite(n)) onChange(n);
-    }}
-  />
-);
-
-export const Select: React.FC<{
-  value: string;
-  onChange: (v: string) => void;
-  options: readonly { value: string; label: string }[];
-}> = ({ value, onChange, options }) => (
-  <select value={value} onChange={(e) => onChange(e.target.value)}>
-    {options.map((o) => (
-      <option key={o.value} value={o.value}>
-        {o.label}
-      </option>
-    ))}
-  </select>
-);
-
-export const Toast: React.FC<{
-  message: string;
-  type?: "success" | "error" | "info";
-  onDismiss: () => void;
-}> = ({ message, type = "info", onDismiss }) => {
+export const Toast: React.FC<{ message: string; type?: "success" | "error" | "info"; onDismiss: () => void }> = ({
+  message,
+  type = "info",
+  onDismiss,
+}) => {
   useEffect(() => {
-    const t = setTimeout(onDismiss, 3000);
+    const t = setTimeout(onDismiss, 4000);
     return () => clearTimeout(t);
   }, [onDismiss]);
-  const color = type === "success" ? tokens.status.success : type === "error" ? tokens.status.error : tokens.fg.accent;
+  const color = type === "success" ? tokens.color.statusSuccess : type === "error" ? tokens.color.statusError : tokens.color.ink;
   return (
     <div
       onClick={onDismiss}
+      role="status"
       style={{
         position: "fixed",
         bottom: 24,
         left: "50%",
         transform: "translateX(-50%)",
-        background: tokens.bg.raised,
-        color: tokens.fg.primary,
-        border: `1px solid ${color}`,
-        borderLeft: `3px solid ${color}`,
-        borderRadius: tokens.radius.sm,
-        padding: "10px 18px",
-        fontSize: 13,
+        background: tokens.color.paper,
+        color: tokens.color.ink,
+        border: `${tokens.rule.body} solid ${color}`,
+        borderRadius: tokens.radius.none,
+        padding: "12px 20px",
+        fontSize: tokens.text.base,
+        fontFamily: tokens.font.body,
         cursor: "pointer",
         zIndex: 99999,
-        boxShadow: tokens.shadow.md,
-        maxWidth: 480,
-        animation: "slideUp .2s ease",
+        maxWidth: 520,
+        display: "flex",
+        alignItems: "center",
+        gap: 12,
       }}
     >
-      {message}
+      <span style={{ width: 8, height: 8, background: color, display: "inline-block" }} />
+      <span>{message}</span>
     </div>
   );
 };
 
-export const SegmentedControl: React.FC<{
-  value: string;
-  onChange: (v: string) => void;
-  options: readonly { value: string; label: string; desc?: string }[];
-}> = ({ value, onChange, options }) => (
+// Confirm modal — editorial: plain text, hard rule, no rounded chrome.
+export const Confirm: React.FC<{
+  title: string;
+  body: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+  danger?: boolean;
+}> = ({ title, body, confirmLabel = "确认", cancelLabel = "再想想", onConfirm, onCancel, danger }) => (
   <div
     style={{
-      display: "grid",
-      gridTemplateColumns: `repeat(${options.length}, 1fr)`,
-      gap: 8,
+      position: "fixed",
+      inset: 0,
+      background: "rgba(26,24,21,0.55)",
+      zIndex: 200000,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: tokens.space[4],
     }}
+    onClick={onCancel}
   >
-    {options.map((o) => {
-      const active = o.value === value;
-      return (
-        <button
-          key={o.value}
-          onClick={() => onChange(o.value)}
-          style={{
-            background: active ? tokens.fg.accentSoft : tokens.bg.sunken,
-            color: active ? tokens.fg.primary : tokens.fg.secondary,
-            border: `1px solid ${active ? tokens.fg.accent : tokens.border.subtle}`,
-            borderRadius: tokens.radius.sm,
-            padding: "10px 8px",
-            cursor: "pointer",
-            textAlign: "left",
-            transition: "all .12s",
-            fontFamily: tokens.font.body,
-          }}
-        >
-          <div style={{ fontSize: 13, fontWeight: active ? 600 : 500 }}>{o.label}</div>
-          {o.desc && (
-            <div style={{ fontSize: 11, color: active ? tokens.fg.primary : tokens.fg.muted, marginTop: 2 }}>
-              {o.desc}
-            </div>
-          )}
-        </button>
-      );
-    })}
+    <div
+      onClick={(e) => e.stopPropagation()}
+      style={{
+        background: tokens.color.paper,
+        border: `${tokens.rule.heavy} solid ${tokens.color.ink}`,
+        maxWidth: 480,
+        width: "100%",
+        padding: tokens.space[8],
+        fontFamily: tokens.font.body,
+      }}
+    >
+      <div
+        style={{
+          fontSize: tokens.text.xs,
+          color: tokens.color.inkMute,
+          letterSpacing: "0.1em",
+          textTransform: "uppercase",
+          marginBottom: tokens.space[2],
+        }}
+      >
+        请确认
+      </div>
+      <h2
+        style={{
+          margin: `0 0 ${tokens.space[3]}px`,
+          fontFamily: tokens.font.display,
+          fontSize: tokens.text.xl,
+          fontWeight: 700,
+          color: tokens.color.ink,
+          lineHeight: 1.2,
+        }}
+      >
+        {title}
+      </h2>
+      <p style={{ margin: `0 0 ${tokens.space[6]}px`, color: tokens.color.inkSoft, fontSize: tokens.text.base, lineHeight: 1.6 }}>
+        {body}
+      </p>
+      <div style={{ display: "flex", gap: tokens.space[2], justifyContent: "flex-end" }}>
+        <Button variant="ghost" onClick={onCancel}>
+          {cancelLabel}
+        </Button>
+        <Button variant={danger ? "danger" : "primary"} onClick={onConfirm}>
+          {confirmLabel}
+        </Button>
+      </div>
+    </div>
   </div>
 );
 
+export const SectionHead: React.FC<{ number: string; title: string; lede?: string }> = ({ number, title, lede }) => (
+  <header style={{ marginBottom: tokens.space[8] }}>
+    <div
+      style={{
+        display: "flex",
+        alignItems: "baseline",
+        gap: tokens.space[4],
+        borderTop: `${tokens.rule.heavy} solid ${tokens.color.ink}`,
+        paddingTop: tokens.space[4],
+      }}
+    >
+      <span
+        style={{
+          fontFamily: tokens.font.display,
+          fontStyle: "italic",
+          fontSize: tokens.text.lg,
+          color: tokens.color.accent,
+          fontWeight: 400,
+        }}
+      >
+        {number}
+      </span>
+      <h2
+        style={{
+          margin: 0,
+          fontFamily: tokens.font.display,
+          fontSize: tokens.text["2xl"],
+          fontWeight: 700,
+          color: tokens.color.ink,
+          lineHeight: 1.1,
+        }}
+      >
+        {title}
+      </h2>
+    </div>
+    {lede && (
+      <p
+        style={{
+          margin: `${tokens.space[3]}px 0 0 0`,
+          fontFamily: tokens.font.display,
+          fontSize: tokens.text.md,
+          color: tokens.color.inkSoft,
+          fontStyle: "italic",
+          lineHeight: 1.5,
+          maxWidth: 640,
+        }}
+      >
+        {lede}
+      </p>
+    )}
+  </header>
+);
+
+// Editorial column rule between two panes.
+export const Rule: React.FC<{ orientation?: "horizontal" | "vertical"; weight?: "hair" | "body" | "heavy" }> = ({
+  orientation = "horizontal",
+  weight = "hair",
+}) => (
+  <div
+    style={{
+      width: orientation === "horizontal" ? "100%" : tokens.rule[weight],
+      height: orientation === "horizontal" ? tokens.rule[weight] : "100%",
+      background: tokens.color.rule,
+    }}
+  />
+);
+
 export const EmptyState: React.FC<{ icon?: string; message: string; cta?: { label: string; onClick: () => void } }> = ({
-  icon = "📭",
+  icon,
   message,
   cta,
 }) => (
   <div
     style={{
-      border: `1px dashed ${tokens.border.strong}`,
-      borderRadius: tokens.radius.md,
+      border: `${tokens.rule.body} dashed ${tokens.color.ruleSoft}`,
       padding: `${tokens.space[6]}px ${tokens.space[4]}px`,
       textAlign: "center",
-      color: tokens.fg.muted,
-      fontSize: 13,
-      background: tokens.bg.sunken,
+      color: tokens.color.inkMute,
+      fontSize: tokens.text.base,
+      fontFamily: tokens.font.body,
     }}
   >
-    <div style={{ fontSize: 28, marginBottom: 8 }}>{icon}</div>
-    <div style={{ marginBottom: cta ? tokens.space[3] : 0, lineHeight: 1.6 }}>{message}</div>
+    {icon && (
+      <div
+        style={{
+          fontFamily: tokens.font.display,
+          fontSize: tokens.text["xl"],
+          color: tokens.color.accent,
+          marginBottom: tokens.space[2],
+        }}
+      >
+        {icon}
+      </div>
+    )}
+    <div style={{ marginBottom: cta ? tokens.space[4] : 0, lineHeight: 1.6 }}>{message}</div>
     {cta && (
       <Button variant="primary" onClick={cta.onClick}>
         {cta.label}
@@ -276,78 +545,3 @@ export const EmptyState: React.FC<{ icon?: string; message: string; cta?: { labe
     )}
   </div>
 );
-
-export const PRESETS: { id: string; label: string; desc: string; config: import("@/types").EpisodeConfig }[] = [
-  {
-    id: "default",
-    label: STRINGS.style.presets.items[0]!.label,
-    desc: STRINGS.style.presets.items[0]!.desc,
-    config: {
-      meta: { title: "未命名节目", episodeNo: 1, date: "", fps: 30, width: 1920, height: 1080 },
-      speakers: [],
-      tracks: [],
-      cues: [],
-      style: {
-        layout: "horizontal",
-        highlight: "scaleBrightness",
-        caption: "bar",
-        background: { type: "gradient", colorFrom: "#1a1d24", colorTo: "#2a2233", angle: 180 },
-        waveform: { enabled: true, position: "aboveCaption", height: 60, color: "#ffffff" },
-      },
-    },
-  },
-  {
-    id: "warm",
-    label: STRINGS.style.presets.items[1]!.label,
-    desc: STRINGS.style.presets.items[1]!.desc,
-    config: {
-      meta: { title: "未命名节目", episodeNo: 1, date: "", fps: 30, width: 1920, height: 1080 },
-      speakers: [],
-      tracks: [],
-      cues: [],
-      style: {
-        layout: "horizontal",
-        highlight: "glowDimOthers",
-        caption: "named",
-        background: { type: "gradient", colorFrom: "#3a1f1a", colorTo: "#5a2c1a", angle: 180 },
-        waveform: { enabled: true, position: "underAvatar", height: 80, color: "#ffb380" },
-      },
-    },
-  },
-  {
-    id: "fresh",
-    label: STRINGS.style.presets.items[2]!.label,
-    desc: STRINGS.style.presets.items[2]!.desc,
-    config: {
-      meta: { title: "未命名节目", episodeNo: 1, date: "", fps: 30, width: 1920, height: 1080 },
-      speakers: [],
-      tracks: [],
-      cues: [],
-      style: {
-        layout: "arc",
-        highlight: "scaleBrightness",
-        caption: "bar",
-        background: { type: "gradient", colorFrom: "#0a2a3a", colorTo: "#1a4a5a", angle: 200 },
-        waveform: { enabled: false, position: "off", height: 50, color: "#7fe3dc" },
-      },
-    },
-  },
-  {
-    id: "broadcast",
-    label: STRINGS.style.presets.items[3]!.label,
-    desc: STRINGS.style.presets.items[3]!.desc,
-    config: {
-      meta: { title: "未命名节目", episodeNo: 1, date: "", fps: 30, width: 1920, height: 1080 },
-      speakers: [],
-      tracks: [],
-      cues: [],
-      style: {
-        layout: "hostWithGuests",
-        highlight: "glowDimOthers",
-        caption: "galgame",
-        background: { type: "solid", color: "#000000" },
-        waveform: { enabled: false, position: "off", height: 50, color: "#ffffff" },
-      },
-    },
-  },
-];

@@ -5,6 +5,8 @@
   "description": "多人电台/聊天节目视频自动生成器（Remotion Studio）",
   "scripts": {
     "dev": "vite",
+    "dev:server": "node server/render-server.mjs",
+    "dev:all": "node scripts/dev.mjs",
     "build:app": "vite build",
     "preview": "vite preview",
     "remotion:studio": "remotion studio",
@@ -13,6 +15,7 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@remotion/cli": "^4.0.250",
     "@remotion/media-utils": "4.0.250",
     "@remotion/noise": "4.0.250",
     "@remotion/player": "4.0.250",

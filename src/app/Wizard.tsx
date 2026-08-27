@@ -1,7 +1,10 @@
+// Hallmark · macrostructure: Workbench entry · theme: Newsprint
+// Wizard: 4-step onboarding (per STRINGS.wizard.steps). Roman numerals on each step.
+
 import React, { useState } from "react";
 import { tokens } from "./tokens";
 import { STRINGS } from "./i18n";
-import { Button, Field, ColorInput, NumberInput, Select, EmptyState, SegmentedControl, PRESETS } from "./ui";
+import { Button, Field, ColorInput, NumberField, Select, EmptyState } from "./ui";
 import type { EpisodeConfig, Speaker, Track, Cue } from "../types";
 import { loadExample } from "./exampleLoader";
 import { importSubtitleFile } from "./subtitleImport";
@@ -10,7 +13,7 @@ type Props = {
   config: EpisodeConfig;
   onChange: (c: EpisodeConfig) => void;
   onComplete: () => void;
-  onToast: (message: string, type?: "success" | "error" | "info") => void;
+  onToast: (m: string, t?: "success" | "error" | "info") => void;
 };
 
 export const Wizard: React.FC<Props> = ({ config, onChange, onComplete, onToast }) => {
@@ -19,7 +22,7 @@ export const Wizard: React.FC<Props> = ({ config, onChange, onComplete, onToast 
   const total = steps.length;
 
   const canAdvance = (s: number): boolean => {
-    if (s === 0) return true; // 素材步骤
+    if (s === 0) return config.meta.title.trim().length > 0;
     if (s === 1) return config.speakers.length >= 2;
     if (s === 2) return config.tracks.length >= config.speakers.length;
     if (s === 3) return config.cues.length > 0;
@@ -33,40 +36,59 @@ export const Wizard: React.FC<Props> = ({ config, onChange, onComplete, onToast 
   const back = () => setStep(Math.max(0, step - 1));
 
   return (
-    <div style={{ display: "flex", height: "100%", background: tokens.bg.base }}>
-      {/* 左侧：进度 + recap */}
-      <div
+    <div style={{ display: "grid", gridTemplateColumns: "300px 1fr", height: "100%", background: tokens.color.paper }}>
+      {/* Left: 目录（罗马数字） */}
+      <aside
         style={{
-          width: 280,
-          background: tokens.bg.raised,
-          borderRight: `1px solid ${tokens.border.subtle}`,
-          padding: tokens.space[5],
+          background: tokens.color.paper,
+          borderRight: `${tokens.rule.body} solid ${tokens.color.ink}`,
+          padding: tokens.space[8],
           display: "flex",
           flexDirection: "column",
+          overflow: "auto",
         }}
       >
-        <div
-          style={{
-            fontSize: 11,
-            color: tokens.fg.accent,
-            fontWeight: 600,
-            letterSpacing: "0.1em",
-            textTransform: "uppercase",
-            marginBottom: 8,
-          }}
-        >
-          {STRINGS.wizard.badge}
+        <div style={{ marginBottom: tokens.space[8] }}>
+          <div
+            style={{
+              fontSize: tokens.text.xs,
+              color: tokens.color.inkMute,
+              letterSpacing: "0.18em",
+              textTransform: "uppercase",
+              marginBottom: tokens.space[1],
+            }}
+          >
+            {STRINGS.wizard.badge}
+          </div>
+          <h1
+            style={{
+              margin: 0,
+              fontFamily: tokens.font.display,
+              fontSize: tokens.text["2xl"],
+              fontWeight: 700,
+              color: tokens.color.ink,
+              lineHeight: 1.15,
+            }}
+          >
+            {STRINGS.wizard.title}
+          </h1>
+          <p
+            style={{
+              margin: `${tokens.space[3]}px 0 0`,
+              fontFamily: tokens.font.display,
+              fontStyle: "italic",
+              fontSize: tokens.text.md,
+              color: tokens.color.inkSoft,
+              lineHeight: 1.5,
+            }}
+          >
+            {STRINGS.wizard.subtitle}
+          </p>
         </div>
-        <h1 style={{ margin: 0, fontSize: 18, color: tokens.fg.primary, fontWeight: 700, lineHeight: 1.4 }}>
-          {STRINGS.wizard.title}
-        </h1>
-        <p style={{ color: tokens.fg.secondary, fontSize: 13, lineHeight: 1.6, margin: `${tokens.space[3]}px 0 ${tokens.space[5]}px` }}>
-          {STRINGS.wizard.subtitle}
-        </p>
 
-        <div style={{ flex: 1, overflow: "auto" }}>
+        <nav style={{ flex: 1 }}>
           {steps.map((s, i) => {
-            const done = i < step || (i === step && false);
+            const done = i < step;
             const active = i === step;
             return (
               <button
@@ -75,148 +97,134 @@ export const Wizard: React.FC<Props> = ({ config, onChange, onComplete, onToast 
                 style={{
                   width: "100%",
                   textAlign: "left",
-                  background: active ? tokens.fg.accentSoft : "transparent",
+                  background: "transparent",
                   border: "none",
-                  borderLeft: `3px solid ${active ? tokens.fg.accent : "transparent"}`,
-                  color: active ? tokens.fg.primary : done ? tokens.fg.secondary : tokens.fg.muted,
-                  padding: `${tokens.space[3]}px ${tokens.space[3]}px`,
-                  borderRadius: tokens.radius.sm,
+                  borderLeft: `${tokens.rule.heavy} solid ${active ? tokens.color.accent : "transparent"}`,
+                  color: active ? tokens.color.ink : done ? tokens.color.inkSoft : tokens.color.inkMute,
+                  padding: `${tokens.space[3]}px ${tokens.space[4]}px`,
                   cursor: "pointer",
-                  fontFamily: tokens.font.body,
                   display: "flex",
-                  alignItems: "flex-start",
-                  gap: 10,
-                  marginBottom: 4,
+                  alignItems: "baseline",
+                  gap: 12,
+                  fontFamily: tokens.font.body,
                 }}
               >
-                <div
+                <span
                   style={{
-                    width: 24,
-                    height: 24,
-                    borderRadius: 9999,
-                    background: done ? tokens.status.success : active ? tokens.fg.accent : tokens.bg.sunken,
-                    color: done || active ? "#fff" : tokens.fg.muted,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: 12,
-                    fontWeight: 600,
-                    flexShrink: 0,
+                    fontFamily: tokens.font.display,
+                    fontStyle: "italic",
+                    fontSize: tokens.text.md,
+                    color: active ? tokens.color.accent : done ? tokens.color.statusSuccess : tokens.color.inkMute,
+                    minWidth: 32,
                   }}
                 >
-                  {done ? "✓" : i + 1}
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: active ? 600 : 500 }}>{s.title}</div>
-                  {active && <div style={{ fontSize: 11, color: tokens.fg.muted, marginTop: 2 }}>{i + 1} / {total}</div>}
-                </div>
+                  {done ? "✓" : s.icon}
+                </span>
+                <span style={{ fontSize: tokens.text.base, fontWeight: active ? 700 : 500 }}>{s.title}</span>
               </button>
             );
           })}
-        </div>
+        </nav>
 
-        {/* 摘要 */}
         <div
           style={{
-            background: tokens.bg.sunken,
-            borderRadius: tokens.radius.md,
-            padding: tokens.space[3],
-            fontSize: 12,
-            color: tokens.fg.secondary,
-            lineHeight: 1.7,
-            marginTop: tokens.space[3],
+            borderTop: `${tokens.rule.hair} solid ${tokens.color.ruleSoft}`,
+            paddingTop: tokens.space[4],
+            fontSize: tokens.text.xs,
+            color: tokens.color.inkMute,
+            fontFamily: tokens.font.mono,
+            lineHeight: 1.6,
           }}
         >
-          <div style={{ color: tokens.fg.muted, fontSize: 11, marginBottom: 4 }}>到目前为止</div>
-          <div>说话人：<strong style={{ color: tokens.fg.primary }}>{config.speakers.length}</strong></div>
-          <div>音轨：<strong style={{ color: tokens.fg.primary }}>{config.tracks.length}</strong></div>
-          <div>台词：<strong style={{ color: tokens.fg.primary }}>{config.cues.length}</strong></div>
+          说话人：{config.speakers.length}　　音轨：{config.tracks.length}　　台词：{config.cues.length}
         </div>
-      </div>
+      </aside>
 
-      {/* 中间：当前步骤内容 */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-        <div style={{ flex: 1, overflow: "auto", padding: tokens.space[8] }}>
+      {/* Right: 当前步骤内容 */}
+      <main style={{ display: "flex", flexDirection: "column", overflow: "hidden" }}>
+        <div style={{ flex: 1, overflow: "auto", padding: tokens.space[12] }}>
           <div style={{ maxWidth: 720, margin: "0 auto" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: tokens.space[5] }}>
-              <div
-                style={{
-                  fontSize: 48,
-                  width: 72,
-                  height: 72,
-                  borderRadius: tokens.radius.lg,
-                  background: tokens.fg.accentSoft,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                {steps[step]!.icon}
-              </div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 12, color: tokens.fg.muted, marginBottom: 4 }}>
-                  第 {step + 1} 步 / 共 {total} 步
-                </div>
-                <h2 style={{ margin: 0, color: tokens.fg.primary, fontSize: 24, fontWeight: 700 }}>
-                  {steps[step]!.title}
-                </h2>
-              </div>
+            <div
+              style={{
+                fontSize: tokens.text.xs,
+                color: tokens.color.inkMute,
+                letterSpacing: "0.18em",
+                textTransform: "uppercase",
+                marginBottom: tokens.space[3],
+                fontFamily: tokens.font.body,
+              }}
+            >
+              第 {step + 1} 步 / 共 {total} 步
             </div>
-            <p style={{ color: tokens.fg.secondary, fontSize: 15, lineHeight: 1.7, margin: `0 0 ${tokens.space[2]}px` }}>
+            <h2
+              style={{
+                margin: 0,
+                fontFamily: tokens.font.display,
+                fontSize: tokens.text["3xl"],
+                fontWeight: 700,
+                color: tokens.color.ink,
+                lineHeight: 1.05,
+              }}
+            >
+              {steps[step]!.title}
+            </h2>
+            <p
+              style={{
+                margin: `${tokens.space[4]}px 0 ${tokens.space[3]}px`,
+                fontFamily: tokens.font.display,
+                fontStyle: "italic",
+                fontSize: tokens.text.lg,
+                color: tokens.color.inkSoft,
+                lineHeight: 1.5,
+              }}
+            >
               {steps[step]!.body}
             </p>
             <div
               style={{
-                background: tokens.bg.sunken,
-                border: `1px solid ${tokens.border.subtle}`,
-                borderRadius: tokens.radius.sm,
-                padding: `${tokens.space[2]}px ${tokens.space[3]}px`,
-                fontSize: 12,
-                color: tokens.fg.muted,
-                fontFamily: tokens.font.mono,
-                marginBottom: tokens.space[6],
+                background: tokens.color.paperSunken,
+                borderLeft: `${tokens.rule.heavy} solid ${tokens.color.accent}`,
+                padding: `${tokens.space[3]}px ${tokens.space[4]}px`,
+                fontSize: tokens.text.sm,
+                color: tokens.color.inkSoft,
+                fontFamily: tokens.font.body,
+                marginBottom: tokens.space[8],
+                lineHeight: 1.6,
               }}
             >
-              💡 {steps[step]!.hint}
+              <strong style={{ color: tokens.color.accent }}>提示：</strong>
+              {steps[step]!.hint}
             </div>
 
-            {/* 步骤内容 */}
             {step === 0 && <Step0Meta config={config} onChange={onChange} onLoadExample={() => {
               try {
                 const ex = loadExample();
                 onChange(ex);
                 onToast(STRINGS.toast.exampleLoaded, "success");
               } catch (e) {
-                onToast(STRINGS.errors.configInvalid(e instanceof Error ? e.message : String(e)), "error");
+                onToast(STRINGS.toast.importFail(e instanceof Error ? e.message : String(e)), "error");
               }
             }} />}
             {step === 1 && <Step1Speakers config={config} onChange={onChange} />}
             {step === 2 && <Step2Tracks config={config} onChange={onChange} />}
-            {step === 3 && (
-              <Step3Cues
-                config={config}
-                onChange={onChange}
-                onToast={onToast}
-              />
-            )}
-            {step === 4 && <Step4Style config={config} onChange={onChange} />}
+            {step === 3 && <Step3Cues config={config} onChange={onChange} onToast={onToast} />}
           </div>
         </div>
 
-        {/* 底部：导航 */}
+        {/* 底栏：上一步 / 下一步 */}
         <div
           style={{
-            height: 72,
-            background: tokens.bg.raised,
-            borderTop: `1px solid ${tokens.border.subtle}`,
+            height: 80,
+            background: tokens.color.paper,
+            borderTop: `${tokens.rule.heavy} solid ${tokens.color.ink}`,
             display: "flex",
             alignItems: "center",
-            padding: `0 ${tokens.space[8]}px`,
+            padding: `0 ${tokens.space[12]}px`,
             gap: tokens.space[3],
             flexShrink: 0,
           }}
         >
-          <Button variant="ghost" onClick={() => onComplete()}>
+          <Button variant="ghost" onClick={onComplete}>
             {STRINGS.wizard.skip}
           </Button>
           <div style={{ flex: 1 }} />
@@ -229,17 +237,31 @@ export const Wizard: React.FC<Props> = ({ config, onChange, onComplete, onToast 
             variant="primary"
             onClick={next}
             disabled={!canAdvance(step)}
-            title={!canAdvance(step) ? "请先完成这一步" : undefined}
+            title={!canAdvance(step) ? "先把这一步填完" : undefined}
           >
             {step < total - 1 ? STRINGS.wizard.next : STRINGS.wizard.done} →
           </Button>
         </div>
-      </div>
+      </main>
     </div>
   );
 };
 
 // ============ 各步骤 ============
+
+const inputStyle: React.CSSProperties = {
+  background: "transparent",
+  color: tokens.color.ink,
+  border: "none",
+  borderBottom: `${tokens.rule.body} solid ${tokens.color.ink}`,
+  borderRadius: 0,
+  padding: "8px 0",
+  fontSize: tokens.text.base,
+  outline: "none",
+  fontFamily: tokens.font.body,
+  width: "100%",
+  boxSizing: "border-box",
+};
 
 const Step0Meta: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig) => void; onLoadExample: () => void }> = ({ config, onChange, onLoadExample }) => {
   return (
@@ -250,81 +272,65 @@ const Step0Meta: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig) 
           value={config.meta.title}
           onChange={(e) => onChange({ ...config, meta: { ...config.meta, title: e.target.value } })}
           placeholder="比如：游戏夜话 第 12 期"
+          style={{ ...inputStyle, fontFamily: tokens.font.display, fontSize: tokens.text.xl }}
         />
       </Field>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: tokens.space[3] }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: tokens.space[4] }}>
         <Field label={STRINGS.meta.episodeNo} required>
-          <NumberInput
-            value={config.meta.episodeNo}
-            onChange={(v) => onChange({ ...config, meta: { ...config.meta, episodeNo: v } })}
-            min={1}
-          />
+          <input type="number" min={1} step={1} value={config.meta.episodeNo} onChange={(e) => onChange({ ...config, meta: { ...config.meta, episodeNo: +e.target.value } })} style={inputStyle} />
         </Field>
         <Field label={STRINGS.meta.date}>
-          <input
-            type="text"
-            value={config.meta.date}
-            onChange={(e) => onChange({ ...config, meta: { ...config.meta, date: e.target.value } })}
-            placeholder="2026-08-27"
-          />
+          <input type="text" value={config.meta.date} onChange={(e) => onChange({ ...config, meta: { ...config.meta, date: e.target.value } })} placeholder="2026-08-27" style={inputStyle} />
         </Field>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: tokens.space[3] }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: tokens.space[4] }}>
         <Field label={STRINGS.meta.fps}>
-          <Select
-            value={String(config.meta.fps)}
-            onChange={(v) => onChange({ ...config, meta: { ...config.meta, fps: +v } })}
-            options={[
-              { value: "24", label: "24 fps（电影）" },
-              { value: "25", label: "25 fps（PAL）" },
-              { value: "30", label: "30 fps（默认）" },
-              { value: "60", label: "60 fps（游戏）" },
-            ]}
-          />
+          <Select label="" value={String(config.meta.fps)} onChange={(v) => onChange({ ...config, meta: { ...config.meta, fps: +v } })} options={[
+            { value: "24", label: "24 fps（电影）" },
+            { value: "25", label: "25 fps（PAL）" },
+            { value: "30", label: "30 fps（默认）" },
+            { value: "60", label: "60 fps（游戏）" },
+          ]} />
         </Field>
         <Field label={STRINGS.meta.width}>
-          <Select
-            value={String(config.meta.width)}
-            onChange={(v) => onChange({ ...config, meta: { ...config.meta, width: +v } })}
-            options={[
-              { value: "1280", label: "1280 (720p)" },
-              { value: "1920", label: "1920 (1080p)" },
-              { value: "2560", label: "2560 (1440p)" },
-              { value: "3840", label: "3840 (4K)" },
-            ]}
-          />
+          <Select label="" value={String(config.meta.width)} onChange={(v) => onChange({ ...config, meta: { ...config.meta, width: +v } })} options={[
+            { value: "1280", label: "1280 (720p)" },
+            { value: "1920", label: "1920 (1080p)" },
+            { value: "2560", label: "2560 (1440p)" },
+            { value: "3840", label: "3840 (4K)" },
+          ]} />
         </Field>
         <Field label={STRINGS.meta.height}>
-          <Select
-            value={String(config.meta.height)}
-            onChange={(v) => onChange({ ...config, meta: { ...config.meta, height: +v } })}
-            options={[
-              { value: "720", label: "720" },
-              { value: "1080", label: "1080" },
-              { value: "1440", label: "1440" },
-              { value: "2160", label: "2160" },
-            ]}
-          />
+          <Select label="" value={String(config.meta.height)} onChange={(v) => onChange({ ...config, meta: { ...config.meta, height: +v } })} options={[
+            { value: "720", label: "720" },
+            { value: "1080", label: "1080" },
+            { value: "1440", label: "1440" },
+            { value: "2160", label: "2160" },
+          ]} />
         </Field>
       </div>
 
       <div
         style={{
-          marginTop: tokens.space[6],
-          padding: tokens.space[4],
-          background: tokens.fg.accentSoft,
-          border: `1px solid ${tokens.fg.accent}`,
-          borderRadius: tokens.radius.md,
+          marginTop: tokens.space[8],
+          padding: tokens.space[5],
+          background: tokens.color.paperRaised,
+          border: `${tokens.rule.body} solid ${tokens.color.ink}`,
+          display: "flex",
+          alignItems: "center",
+          gap: tokens.space[5],
         }}
       >
-        <div style={{ fontSize: 13, color: tokens.fg.primary, fontWeight: 600, marginBottom: 6 }}>
-          不想自己填？一键载入示例
-        </div>
-        <div style={{ fontSize: 12, color: tokens.fg.secondary, marginBottom: 12, lineHeight: 1.6 }}>
-          示例里包含 2 位说话人、30 秒对话、已经配好的样式。可以直接渲染看看效果，再回头改。
+        <div style={{ flex: 1 }}>
+          <div style={{ fontFamily: tokens.font.display, fontSize: tokens.text.lg, fontWeight: 700, marginBottom: tokens.space[2] }}>
+            不愿自己填？载入示例看一段
+          </div>
+          <div style={{ fontSize: tokens.text.sm, color: tokens.color.inkSoft, lineHeight: 1.6 }}>
+            示例里包含 2 位说话人、30 秒对话、已经配好的样式。可以直接渲染看效果，再回头改。
+          </div>
         </div>
         <Button variant="primary" onClick={onLoadExample}>
-          载入示例配置 →
+          载入示例 →
         </Button>
       </div>
     </div>
@@ -334,203 +340,86 @@ const Step0Meta: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig) 
 const Step1Speakers: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig) => void }> = ({ config, onChange }) => {
   const add = () => {
     const idx = config.speakers.length + 1;
-    const colors = ["#7c6cff", "#3ecf8e", "#f5a623", "#ff6b6b", "#4ecdc4", "#ff8a5b"];
-    const next: Speaker = {
-      id: `speaker${idx}`,
-      name: `说话人 ${idx}`,
-      color: colors[(idx - 1) % colors.length]!,
-      avatar: "",
-    };
-    onChange({ ...config, speakers: [...config.speakers, next] });
+    const palette = ["#b3351a", "#3d6b3c", "#a6711a", "#1a1815", "#5a3d6b", "#1a4a5a"];
+    onChange({ ...config, speakers: [...config.speakers, { id: `speaker${idx}`, name: `说话人 ${idx}`, color: palette[(idx - 1) % palette.length]!, avatar: "" }] });
   };
-  const update = (i: number, patch: Partial<Speaker>) => {
-    onChange({ ...config, speakers: config.speakers.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
-  };
-  const remove = (i: number) => {
-    onChange({ ...config, speakers: config.speakers.filter((_, j) => j !== i) });
-  };
+  const update = (i: number, patch: Partial<Speaker>) => onChange({ ...config, speakers: config.speakers.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
+  const remove = (i: number) => onChange({ ...config, speakers: config.speakers.filter((_, j) => j !== i) });
 
   return (
     <div>
-      {config.speakers.length === 0 && (
-        <EmptyState icon="👥" message={STRINGS.speakers.empty} cta={{ label: STRINGS.speakers.add, onClick: add }} />
-      )}
-      <div style={{ display: "flex", flexDirection: "column", gap: tokens.space[3] }}>
+      {config.speakers.length === 0 && <EmptyState icon="✶" message={STRINGS.speakers.empty} cta={{ label: STRINGS.speakers.add, onClick: add }} />}
+      <div style={{ display: "flex", flexDirection: "column", gap: tokens.space[6] }}>
         {config.speakers.map((s, i) => (
-          <div
-            key={i}
-            style={{
-              background: tokens.bg.raised,
-              border: `1px solid ${tokens.border.subtle}`,
-              borderLeft: `3px solid ${s.color}`,
-              borderRadius: tokens.radius.md,
-              padding: tokens.space[4],
-              display: "flex",
-              gap: tokens.space[4],
-              alignItems: "flex-start",
-            }}
-          >
-            <div
-              style={{
-                width: 56,
-                height: 56,
-                borderRadius: 9999,
-                background: s.color,
-                color: "#fff",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 20,
-                fontWeight: 700,
-                flexShrink: 0,
-              }}
-            >
-              {s.name?.slice(0, 1) || "?"}
+          <div key={i} style={{ background: tokens.color.paperRaised, border: `${tokens.rule.body} solid ${tokens.color.ink}`, padding: tokens.space[5] }}>
+            <div style={{ display: "flex", alignItems: "center", gap: tokens.space[3], marginBottom: tokens.space[4] }}>
+              <span style={{ fontFamily: tokens.font.display, fontStyle: "italic", color: tokens.color.accent, fontSize: tokens.text.xl }}>{i + 1}.</span>
+              <div style={{ width: 36, height: 36, borderRadius: 9999, background: s.color, border: `${tokens.rule.body} solid ${tokens.color.ink}` }} />
+              <strong style={{ fontFamily: tokens.font.display, fontSize: tokens.text.lg, flex: 1 }}>{s.name || "未命名"}</strong>
+              <Button variant="danger" onClick={() => remove(i)}>{STRINGS.fields.remove}</Button>
             </div>
-            <div style={{ flex: 1, display: "grid", gridTemplateColumns: "1fr 1fr", gap: tokens.space[3] }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: tokens.space[4] }}>
               <Field label={STRINGS.speakers.name} required>
-                <input
-                  type="text"
-                  value={s.name}
-                  onChange={(e) => update(i, { name: e.target.value })}
-                  placeholder="比如：老王"
-                />
+                <input type="text" value={s.name} onChange={(e) => update(i, { name: e.target.value })} placeholder="比如：老王" style={inputStyle} />
               </Field>
               <Field label={STRINGS.speakers.id} hint="程序内部用的唯一标识，别用中文">
-                <input
-                  type="text"
-                  value={s.id}
-                  onChange={(e) => update(i, { id: e.target.value.replace(/\s/g, "_") })}
-                />
-              </Field>
-              <Field label={STRINGS.speakers.color}>
-                <ColorInput value={s.color} onChange={(v) => update(i, { color: v })} />
-              </Field>
-              <Field label={STRINGS.speakers.avatar} hint="public 下的相对路径">
-                <input
-                  type="text"
-                  value={s.avatar}
-                  onChange={(e) => update(i, { avatar: e.target.value })}
-                  placeholder="avatars/老王.png"
-                />
-              </Field>
-              <Field label={STRINGS.speakers.glowColor} hint="高亮时头像外圈的光环色">
-                <ColorInput value={s.glowColor ?? ""} onChange={(v) => update(i, { glowColor: v })} />
-              </Field>
-              <Field label={STRINGS.speakers.fontFamily} hint="用系统已安装的字体">
-                <input
-                  type="text"
-                  value={s.fontFamily ?? ""}
-                  onChange={(e) => update(i, { fontFamily: e.target.value })}
-                  placeholder="PingFang SC"
-                />
+                <input type="text" value={s.id} onChange={(e) => update(i, { id: e.target.value.replace(/\s/g, "_") })} style={{ ...inputStyle, fontFamily: tokens.font.mono }} />
               </Field>
             </div>
-            <Button variant="danger" onClick={() => remove(i)} style={{ padding: "4px 8px", fontSize: 12 }}>
-              删除
-            </Button>
+            <Field label={STRINGS.speakers.color}>
+              <ColorInput value={s.color} onChange={(v) => update(i, { color: v })} />
+            </Field>
+            <Field label={STRINGS.speakers.avatar} hint="public 下的相对路径">
+              <input type="text" value={s.avatar} onChange={(e) => update(i, { avatar: e.target.value })} placeholder="avatars/laowang.png" style={inputStyle} />
+            </Field>
+            <Field label={STRINGS.speakers.glowColor} hint="高亮时头像外圈的光环色">
+              <ColorInput value={s.glowColor ?? ""} onChange={(v) => update(i, { glowColor: v })} />
+            </Field>
+            <Field label={STRINGS.speakers.fontFamily} hint="用系统已安装的字体">
+              <input type="text" value={s.fontFamily ?? ""} onChange={(e) => update(i, { fontFamily: e.target.value })} placeholder="PingFang SC" style={inputStyle} />
+            </Field>
           </div>
         ))}
       </div>
-      {config.speakers.length > 0 && (
-        <div style={{ marginTop: tokens.space[4] }}>
-          <Button variant="primary" onClick={add}>
-            {STRINGS.speakers.add}
-          </Button>
-        </div>
-      )}
+      {config.speakers.length > 0 && <div style={{ marginTop: tokens.space[5] }}><Button variant="primary" onClick={add}>{STRINGS.speakers.add}</Button></div>}
     </div>
   );
 };
 
 const Step2Tracks: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig) => void }> = ({ config, onChange }) => {
-  const add = () => {
-    onChange({
-      ...config,
-      tracks: [...config.tracks, { speakerId: config.speakers[0]?.id ?? "", file: "" }],
-    });
-  };
-  const update = (i: number, patch: Partial<Track>) => {
-    onChange({ ...config, tracks: config.tracks.map((t, j) => (j === i ? { ...t, ...patch } : t)) });
-  };
+  const add = () => onChange({ ...config, tracks: [...config.tracks, { speakerId: config.speakers[0]?.id ?? "", file: "" }] });
+  const update = (i: number, patch: Partial<Track>) => onChange({ ...config, tracks: config.tracks.map((t, j) => (j === i ? { ...t, ...patch } : t)) });
   const remove = (i: number) => onChange({ ...config, tracks: config.tracks.filter((_, j) => j !== i) });
 
   return (
     <div>
-      {config.tracks.length === 0 && config.speakers.length > 0 && (
-        <EmptyState icon="🎙️" message={STRINGS.tracks.empty} cta={{ label: STRINGS.tracks.add, onClick: add }} />
-      )}
-      {config.speakers.length === 0 && (
-        <EmptyState icon="⚠️" message="请先在第 2 步添加说话人，再来关联音轨。" />
-      )}
-      <div style={{ display: "flex", flexDirection: "column", gap: tokens.space[3] }}>
+      {config.tracks.length === 0 && config.speakers.length > 0 && <EmptyState icon="✦" message={STRINGS.tracks.empty} cta={{ label: STRINGS.tracks.add, onClick: add }} />}
+      {config.speakers.length === 0 && <EmptyState icon="!" message="请先在第 II 步添加说话人，再来关联音轨。" />}
+      <div style={{ display: "flex", flexDirection: "column", gap: tokens.space[5] }}>
         {config.tracks.map((t, i) => {
           const speaker = config.speakers.find((s) => s.id === t.speakerId);
           return (
-            <div
-              key={i}
-              style={{
-                background: tokens.bg.raised,
-                border: `1px solid ${tokens.border.subtle}`,
-                borderLeft: `3px solid ${speaker?.color ?? tokens.status.success}`,
-                borderRadius: tokens.radius.md,
-                padding: tokens.space[4],
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr 1fr 1fr auto",
-                gap: tokens.space[3],
-                alignItems: "flex-end",
-              }}
-            >
+            <div key={i} style={{ background: tokens.color.paperRaised, border: `${tokens.rule.body} solid ${tokens.color.ink}`, padding: tokens.space[5] }}>
+              <div style={{ display: "flex", alignItems: "center", gap: tokens.space[3], marginBottom: tokens.space[4] }}>
+                <span style={{ fontFamily: tokens.font.display, fontStyle: "italic", color: tokens.color.accent, fontSize: tokens.text.xl }}>{i + 1}.</span>
+                <div style={{ width: 14, height: 14, background: speaker?.color ?? tokens.color.inkMute }} />
+                <strong style={{ fontFamily: tokens.font.display, fontSize: tokens.text.lg, flex: 1 }}>{speaker?.name ?? "未关联"}</strong>
+                <Button variant="danger" onClick={() => remove(i)}>{STRINGS.fields.remove}</Button>
+              </div>
               <Field label={STRINGS.tracks.speakerId} required>
-                <Select
-                  value={t.speakerId}
-                  onChange={(v) => update(i, { speakerId: v })}
-                  options={config.speakers.map((s) => ({ value: s.id, label: s.name || s.id }))}
-                />
+                <Select label="" value={t.speakerId} onChange={(v) => update(i, { speakerId: v })} options={config.speakers.map((s) => ({ value: s.id, label: s.name || s.id }))} />
               </Field>
               <Field label={STRINGS.tracks.file} hint="public 下相对路径">
-                <input
-                  type="text"
-                  value={t.file}
-                  onChange={(e) => update(i, { file: e.target.value })}
-                  placeholder="audio/老王.wav"
-                />
+                <input type="text" value={t.file} onChange={(e) => update(i, { file: e.target.value })} placeholder="audio/laowang.wav" style={inputStyle} />
               </Field>
               <Field label={STRINGS.tracks.gainDb} hint="0 为原声">
-                <NumberInput
-                  value={t.gainDb ?? 0}
-                  onChange={(v) => update(i, { gainDb: v })}
-                  step={0.5}
-                />
+                <input type="number" value={t.gainDb ?? 0} step={0.5} onChange={(e) => update(i, { gainDb: +e.target.value })} style={inputStyle} />
               </Field>
-              <div style={{ color: tokens.fg.muted, fontSize: 12 }}>
-                说话人色：
-                <span
-                  style={{
-                    display: "inline-block",
-                    width: 12,
-                    height: 12,
-                    borderRadius: 3,
-                    background: speaker?.color ?? "transparent",
-                    marginLeft: 6,
-                    verticalAlign: "middle",
-                  }}
-                />
-              </div>
-              <Button variant="danger" onClick={() => remove(i)} style={{ padding: "4px 8px", fontSize: 12 }}>
-                删除
-              </Button>
             </div>
           );
         })}
       </div>
-      {config.speakers.length > 0 && (
-        <div style={{ marginTop: tokens.space[4] }}>
-          <Button variant="primary" onClick={add}>
-            {STRINGS.tracks.add}
-          </Button>
-        </div>
-      )}
+      {config.speakers.length > 0 && config.tracks.length > 0 && <div style={{ marginTop: tokens.space[5] }}><Button variant="primary" onClick={add}>{STRINGS.tracks.add}</Button></div>}
     </div>
   );
 };
@@ -541,305 +430,50 @@ const Step3Cues: React.FC<{
   onToast: (m: string, t?: "success" | "error" | "info") => void;
 }> = ({ config, onChange, onToast }) => {
   const fileRef = React.useRef<HTMLInputElement>(null);
-  const add = () => {
-    onChange({
-      ...config,
-      cues: [
-        ...config.cues,
-        { start: 0, end: 1, speakerId: config.speakers[0]?.id ?? "", text: "" },
-      ],
-    });
-  };
-  const update = (i: number, patch: Partial<Cue>) => {
-    onChange({ ...config, cues: config.cues.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
-  };
+  const add = () => onChange({ ...config, cues: [...config.cues, { start: 0, end: 1, speakerId: config.speakers[0]?.id ?? "", text: "" }] });
+  const update = (i: number, patch: Partial<Cue>) => onChange({ ...config, cues: config.cues.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
   const remove = (i: number) => onChange({ ...config, cues: config.cues.filter((_, j) => j !== i) });
-
-  const onFile = async (file: File) => {
-    try {
-      const cues = await importSubtitleFile(file, config.speakers[0]?.id ?? "speaker1");
-      onChange({ ...config, cues: [...config.cues, ...cues] });
-      onToast(STRINGS.cues.importedToast(cues.length), "success");
-    } catch (e) {
-      onToast(STRINGS.toast.subtitleFail(e instanceof Error ? e.message : String(e)), "error");
-    }
-  };
 
   return (
     <div>
-      <div style={{ display: "flex", gap: tokens.space[2], marginBottom: tokens.space[4] }}>
-        <Button variant="primary" onClick={() => fileRef.current?.click()}>
-          📂 {STRINGS.cues.import}
-        </Button>
-        <Button variant="secondary" onClick={add}>
-          ✏️ {STRINGS.cues.add}
-        </Button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept=".srt,.vtt,.json"
-          style={{ display: "none" }}
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) onFile(f);
-            e.target.value = "";
-          }}
-        />
+      <div style={{ display: "flex", gap: tokens.space[3], marginBottom: tokens.space[5] }}>
+        <Button variant="primary" onClick={() => fileRef.current?.click()}>📂 导入字幕文件</Button>
+        <Button variant="secondary" onClick={add}>+ 加一条台词</Button>
+        <input ref={fileRef} type="file" accept=".srt,.vtt,.json" style={{ display: "none" }} onChange={async (e) => {
+          const f = e.target.files?.[0];
+          if (f) {
+            try {
+              const cues = await importSubtitleFile(f, config.speakers[0]?.id ?? "speaker1");
+              onChange({ ...config, cues: [...config.cues, ...cues] });
+              onToast(STRINGS.cues.importedToast(cues.length), "success");
+            } catch (err) {
+              onToast(STRINGS.cues.importFail(err instanceof Error ? err.message : String(err)), "error");
+            }
+          }
+          e.target.value = "";
+        }} />
       </div>
-      {config.cues.length === 0 && (
-        <EmptyState icon="💬" message={STRINGS.cues.empty} />
-      )}
-      <div style={{ display: "flex", flexDirection: "column", gap: tokens.space[2] }}>
+      {config.cues.length === 0 && <EmptyState icon="✎" message={STRINGS.cues.empty} />}
+      <div style={{ display: "flex", flexDirection: "column", gap: tokens.space[3] }}>
         {config.cues.map((c, i) => {
           const speaker = config.speakers.find((s) => s.id === c.speakerId);
           return (
-            <div
-              key={i}
-              style={{
-                background: tokens.bg.raised,
-                border: `1px solid ${tokens.border.subtle}`,
-                borderLeft: `3px solid ${speaker?.color ?? tokens.status.warning}`,
-                borderRadius: tokens.radius.md,
-                padding: tokens.space[3],
-                display: "grid",
-                gridTemplateColumns: "90px 90px 140px 1fr auto",
-                gap: tokens.space[2],
-                alignItems: "center",
-              }}
-            >
-              <Field label={STRINGS.cues.start}>
-                <NumberInput
-                  value={c.start}
-                  onChange={(v) => update(i, { start: v })}
-                  min={0}
-                  step={0.1}
-                />
-              </Field>
-              <Field label={STRINGS.cues.end}>
-                <NumberInput
-                  value={c.end}
-                  onChange={(v) => update(i, { end: v })}
-                  min={0}
-                  step={0.1}
-                />
-              </Field>
-              <Field label={STRINGS.cues.speakerId}>
-                <Select
-                  value={c.speakerId}
-                  onChange={(v) => update(i, { speakerId: v })}
-                  options={config.speakers.map((s) => ({ value: s.id, label: s.name || s.id }))}
-                />
-              </Field>
-              <Field label={STRINGS.cues.text}>
-                <input
-                  type="text"
-                  value={c.text}
-                  onChange={(e) => update(i, { text: e.target.value })}
-                  placeholder="台词内容…"
-                />
-              </Field>
-              <Button variant="danger" onClick={() => remove(i)} style={{ padding: "4px 8px", fontSize: 12 }}>
-                删除
-              </Button>
+            <div key={i} style={{ background: tokens.color.paperRaised, border: `${tokens.rule.hair} solid ${tokens.color.ruleSoft}`, borderLeft: `${tokens.rule.body} solid ${speaker?.color ?? tokens.color.accent}`, padding: tokens.space[3] }}>
+              <div style={{ display: "grid", gridTemplateColumns: "80px 80px 140px 1fr auto", gap: tokens.space[2], alignItems: "center" }}>
+                <input type="number" step={0.1} min={0} value={c.start} onChange={(e) => update(i, { start: +e.target.value })} style={inputStyle} />
+                <input type="number" step={0.1} min={0} value={c.end} onChange={(e) => update(i, { end: +e.target.value })} style={inputStyle} />
+                <select value={c.speakerId} onChange={(e) => update(i, { speakerId: e.target.value })} style={{ ...inputStyle, appearance: "none" }}>
+                  {config.speakers.map((s) => <option key={s.id} value={s.id}>{s.name || s.id}</option>)}
+                </select>
+                <input type="text" value={c.text} onChange={(e) => update(i, { text: e.target.value })} placeholder="台词内容…" style={inputStyle} />
+                <Button variant="danger" onClick={() => remove(i)} style={{ padding: "4px 8px", fontSize: 10 }}>删</Button>
+              </div>
             </div>
           );
         })}
       </div>
-      <div
-        style={{
-          marginTop: tokens.space[4],
-          padding: tokens.space[3],
-          background: tokens.bg.sunken,
-          borderRadius: tokens.radius.sm,
-          fontSize: 12,
-          color: tokens.fg.muted,
-          lineHeight: 1.6,
-        }}
-      >
-        💡 字幕文件里每行写 <code style={{ background: tokens.bg.raised, padding: "1px 4px", borderRadius: 3 }}>speaker1: 大家好</code> 这种格式，就会自动按说话人分配。
-        也支持纯文本（不写说话人），全部归到第一个人。
-      </div>
-    </div>
-  );
-};
-
-const Step4Style: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig) => void }> = ({ config, onChange }) => {
-  const applyPreset = (presetConfig: EpisodeConfig["style"]) => {
-    onChange({ ...config, style: { ...config.style, ...presetConfig } });
-  };
-  const update = (patch: Partial<EpisodeConfig["style"]>) => {
-    onChange({ ...config, style: { ...config.style, ...patch } });
-  };
-  const updateBg = (patch: Partial<EpisodeConfig["style"]["background"]>) => {
-    onChange({ ...config, style: { ...config.style, background: { ...config.style.background, ...patch } } });
-  };
-  const updateWave = (patch: Partial<EpisodeConfig["style"]["waveform"]>) => {
-    onChange({ ...config, style: { ...config.style, waveform: { ...config.style.waveform, ...patch } } });
-  };
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: tokens.space[6] }}>
-      <div>
-        <h3 style={{ margin: `0 0 ${tokens.space[3]}px`, fontSize: 14, color: tokens.fg.primary, fontWeight: 600 }}>
-          🎨 {STRINGS.style.presets.title}
-        </h3>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: tokens.space[2] }}>
-          {PRESETS.map((p) => (
-            <button
-              key={p.id}
-              onClick={() => applyPreset(p.config.style)}
-              style={{
-                background: tokens.bg.raised,
-                border: `1px solid ${tokens.border.subtle}`,
-                borderRadius: tokens.radius.md,
-                padding: tokens.space[3],
-                cursor: "pointer",
-                textAlign: "left",
-                fontFamily: tokens.font.body,
-                color: tokens.fg.primary,
-                transition: "border-color .12s",
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.borderColor = tokens.fg.accent)}
-              onMouseLeave={(e) => (e.currentTarget.style.borderColor = tokens.border.subtle)}
-            >
-              <div style={{ fontSize: 13, fontWeight: 600 }}>{p.label}</div>
-              <div style={{ fontSize: 11, color: tokens.fg.muted, marginTop: 4, lineHeight: 1.5 }}>{p.desc}</div>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <h3 style={{ margin: `0 0 ${tokens.space[3]}px`, fontSize: 14, color: tokens.fg.primary, fontWeight: 600 }}>
-          {STRINGS.style.layout.title}
-        </h3>
-        <SegmentedControl
-          value={config.style.layout}
-          onChange={(v) => update({ layout: v as EpisodeConfig["style"]["layout"] })}
-          options={STRINGS.style.layout.options}
-        />
-      </div>
-
-      <div>
-        <h3 style={{ margin: `0 0 ${tokens.space[3]}px`, fontSize: 14, color: tokens.fg.primary, fontWeight: 600 }}>
-          {STRINGS.style.highlight.title}
-        </h3>
-        <SegmentedControl
-          value={config.style.highlight}
-          onChange={(v) => update({ highlight: v as EpisodeConfig["style"]["highlight"] })}
-          options={STRINGS.style.highlight.options}
-        />
-      </div>
-
-      <div>
-        <h3 style={{ margin: `0 0 ${tokens.space[3]}px`, fontSize: 14, color: tokens.fg.primary, fontWeight: 600 }}>
-          {STRINGS.style.caption.title}
-        </h3>
-        <SegmentedControl
-          value={config.style.caption}
-          onChange={(v) => update({ caption: v as EpisodeConfig["style"]["caption"] })}
-          options={STRINGS.style.caption.options}
-        />
-      </div>
-
-      <div>
-        <h3 style={{ margin: `0 0 ${tokens.space[3]}px`, fontSize: 14, color: tokens.fg.primary, fontWeight: 600 }}>
-          {STRINGS.style.background.title}
-        </h3>
-        <SegmentedControl
-          value={config.style.background.type}
-          onChange={(v) => updateBg({ type: v as EpisodeConfig["style"]["background"]["type"] })}
-          options={STRINGS.style.background.types}
-        />
-        <div style={{ marginTop: tokens.space[3] }}>
-          {config.style.background.type === "solid" && (
-            <Field label={STRINGS.style.background.color}>
-              <ColorInput value={config.style.background.color ?? "#16181f"} onChange={(v) => updateBg({ color: v })} />
-            </Field>
-          )}
-          {config.style.background.type === "gradient" && (
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 100px", gap: tokens.space[2] }}>
-              <Field label={STRINGS.style.background.colorFrom}>
-                <ColorInput value={config.style.background.colorFrom ?? "#1a1d24"} onChange={(v) => updateBg({ colorFrom: v })} />
-              </Field>
-              <Field label={STRINGS.style.background.colorTo}>
-                <ColorInput value={config.style.background.colorTo ?? "#2a2233"} onChange={(v) => updateBg({ colorTo: v })} />
-              </Field>
-              <Field label={STRINGS.style.background.angle}>
-                <NumberInput value={config.style.background.angle ?? 180} onChange={(v) => updateBg({ angle: v })} />
-              </Field>
-            </div>
-          )}
-          {config.style.background.type === "image" && (
-            <>
-              <Field label={STRINGS.style.background.image}>
-                <input
-                  type="text"
-                  value={config.style.background.image ?? ""}
-                  onChange={(e) => updateBg({ image: e.target.value })}
-                  placeholder="bg/studio.jpg"
-                />
-              </Field>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: tokens.space[2] }}>
-                <Field label={STRINGS.style.background.blur}>
-                  <NumberInput value={config.style.background.blur ?? 0} onChange={(v) => updateBg({ blur: v })} />
-                </Field>
-                <Field label={STRINGS.style.background.dim}>
-                  <NumberInput
-                    value={config.style.background.dim ?? 0.4}
-                    onChange={(v) => updateBg({ dim: v })}
-                    min={0}
-                    max={1}
-                    step={0.05}
-                  />
-                </Field>
-              </div>
-            </>
-          )}
-          {config.style.background.type === "noise" && (
-            <Field label={STRINGS.style.background.noiseScale}>
-              <NumberInput
-                value={config.style.background.noiseScale ?? 60}
-                onChange={(v) => updateBg({ noiseScale: v })}
-              />
-            </Field>
-          )}
-        </div>
-      </div>
-
-      <div>
-        <h3 style={{ margin: `0 0 ${tokens.space[3]}px`, fontSize: 14, color: tokens.fg.primary, fontWeight: 600 }}>
-          {STRINGS.style.waveform.title}
-        </h3>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: tokens.space[3] }}>
-          <Field label={STRINGS.style.waveform.position}>
-            <Select
-              value={config.style.waveform.position}
-              onChange={(v) => updateWave({ position: v as EpisodeConfig["style"]["waveform"]["position"] })}
-              options={STRINGS.style.waveform.positions}
-            />
-          </Field>
-          <Field label={STRINGS.style.waveform.height}>
-            <NumberInput
-              value={config.style.waveform.height}
-              onChange={(v) => updateWave({ height: v })}
-              min={0}
-              max={200}
-            />
-          </Field>
-        </div>
-        <Field label={STRINGS.style.waveform.color}>
-          <ColorInput value={config.style.waveform.color} onChange={(v) => updateWave({ color: v })} />
-        </Field>
-        <label style={{ display: "flex", alignItems: "center", gap: 8, color: tokens.fg.primary, fontSize: 13 }}>
-          <input
-            type="checkbox"
-            checked={config.style.waveform.enabled}
-            onChange={(e) => updateWave({ enabled: e.target.checked })}
-            style={{ accentColor: tokens.fg.accent, width: 16, height: 16 }}
-          />
-          {STRINGS.style.waveform.enabled}
-        </label>
+      <div style={{ marginTop: tokens.space[4], fontSize: tokens.text.xs, color: tokens.color.inkMute, lineHeight: 1.6 }}>
+        💡 字幕文件里每行写 <code style={{ background: tokens.color.paperSunken, padding: "1px 4px", fontFamily: tokens.font.mono }}>speaker1: 大家好</code> 这种格式，就会自动按说话人分配。
       </div>
     </div>
   );

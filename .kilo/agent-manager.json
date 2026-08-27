@@ -104,11 +104,23 @@
     "ses_fbe485a13ffe3007zcUD8ahxjC": {
       "worktreeId": null,
       "createdAt": "2026-08-27T05:35:49.758Z"
+    },
+    "ses_fbd8fcb04ffeTSCKDTjvjTrhVE": {
+      "worktreeId": null,
+      "createdAt": "2026-08-27T08:57:25.174Z"
+    },
+    "ses_fbd8fc99fffeVEjf0Jr37gBJkM": {
+      "worktreeId": null,
+      "createdAt": "2026-08-27T08:57:25.386Z"
+    },
+    "ses_fbd8fc8c2ffe4HM4Uzl3vFGFYJ": {
+      "worktreeId": null,
+      "createdAt": "2026-08-27T08:57:25.609Z"
     }
   },
   "tabOrder": {
     "local": [
-      "pending:0eb89c50-21ca-4b43-bc36-3d66e1e20b9c"
+      "pending:ec5e7ed5-9587-4bb3-9a6b-4129f9324b7d"
     ]
   },
   "sessionsCollapsed": true

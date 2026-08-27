@@ -1,8 +1,8 @@
-# 多人电台工作台
+# 杂谈电台·工作台
 
-> 把对话自动变成视频。
+> 把多嘉宾对话排成一段视频。
 
-一个面向多人电台 / 杂谈节目创作者的可视化工具。准备好分轨音频和头像，它就能自动生成一段"看起来像专业剪辑过"的视频——统一字体、说话人配色、当前说话人高亮、字幕样式，全都帮你排好。
+一个面向多人电台 / 杂谈节目创作者的可视化工具。把分轨音频和头像丢进去，跟着 4 步引导走完，最后点一下「印刊」，得到一段可以直接发布的成片。
 
 ## 为什么做这个
 
@@ -15,56 +15,61 @@
 
 ```bash
 npm install          # 装依赖
-npm run dev          # 启动可视化工作台（浏览器自动打开）
+npm run dev:all      # 同时启动 Vite (Web App) + render-server (渲染 mp4)
+# 或分别启动：
+npm run dev          # 只启动 Web App（5180）
+npm run dev:server   # 只启动渲染服务（5181）
 ```
 
-打开后会自动进入新手引导，跟着 5 步走：
-1. **准备好素材**（音频 + 头像放进 public/）
-2. **添加说话人**（每人起个名字 + 挑颜色）
-3. **关联音轨**（说话人 ↔ 音频文件）
-4. **导入台词**（SRT / VTT / JSON 一键导入）
-5. **挑一个风格**（4 套预设主题任意选）
+打开浏览器 (http://127.0.0.1:5180)，跟着 4 步引导：
+1. **节目信息** — 标题、期号、画幅、帧率
+2. **说话人** — 每位嘉宾起名 + 选色 + 关联音轨
+3. **台词** — 导入 SRT / VTT / JSON
+4. **画面** — 头像布局、字幕样式、背景、波形
+
+走完引导进入工作台，调好样式后点左侧底部 **「印刊 → mp4」**，等渲染完成就能下载。
 
 ## 特性
 
-- 🎨 **5 步引导式新手流程** —— 不让你面对 49 行 JSON，跟着引导一步步走
-- 👥 **4 种头像布局** —— 水平 / 垂直 / 主C+副 / 弧形
-- ✨ **2 种当前说话人高亮** —— 缩放提亮 / 发光调暗，150ms 缓出
-- 💬 **3 种字幕样式** —— 底栏彩色条 / 姓名+台词 / Galgame 式
-- 🖼 **4 种可插拔背景** —— 纯色 / 渐变 / 静态图 / 动态噪点
-- 〰️ **语音波形** —— 头像下方 / 字幕上方 / 关闭
-- 📥 **字幕一键导入** —— SRT / VTT / JSON，支持 `说话人ID: 台词` 语法
-- ⏱ **实时预览** —— 改任意字段，中央播放器立刻变
-- 💾 **自动保存** —— 写到浏览器 localStorage，刷新不丢
-- 📤 **JSON 导入导出** —— 配置可版本化、团队共享
-- 🎯 **4 套预设主题** —— 默认深色 / 暖意播客 / 清新冷色 / 广播电台，一键切换
+- 📰 **杂志式界面** — 罗马数字章节、衬线大字、暖红强调、纸感米色
+- 👥 **4 种头像布局** — 水平 / 垂直 / 主C+副 / 弧形
+- ✨ **2 种说话人高亮** — 缩放提亮 / 发光调暗
+- 💬 **3 种字幕样式** — 底栏彩色条 / 姓名+台词 / Galgame 式
+- 🖼 **4 种背景** — 纯色 / 渐变 / 静态图 / 动态噪点
+- 〰️ **语音波形** — 头像下方 / 字幕上方 / 关闭
+- 📥 **字幕一键导入** — SRT / VTT / JSON
+- 🎬 **一键印刊** — 在 Web App 内点「印刊」直接渲染 mp4，浏览器内下载
+- 🎨 **4 套预设主题** — 默认深色 / 暖意播客 / 清新冷色 / 广播电台
+- 💾 **本地自动保存** — 写到 localStorage，刷新不丢
+
+## 开发者命令
+
+```bash
+npm install          # 装依赖
+npm run dev          # 只启动 Web App（5180）
+npm run dev:all      # Web App + 渲染服务（推荐开发时用）
+npm run dev:server   # 只启动渲染服务（5181）
+npm run build:app    # 生产构建
+npm run preview      # 预览生产构建
+npm run remotion:render  # 直接用 remotion CLI 渲染（绕开 Web App）
+npm run premix       # 分轨混音 + 预计算波形
+npm run lint         # tsc --noEmit 类型检查
+```
+
+## 渲染服务 API
+
+`render-server.mjs` 监听 5181，浏览器通过 fetch 调用：
+
+- `GET /health` — 检查 ffmpeg 是否可用
+- `POST /render` — 提交渲染任务（body: `{ config: EpisodeConfig }`），立即返回 `{ id }`
+- `GET /status/:id` — 轮询任务状态（`queued` / `running` / `done` / `failed`）
+- `GET /download/:id` — 下载渲染好的 mp4
+
+需要本机安装 `ffmpeg`（`npm run premix` 也依赖它）。
 
 ## 输入示例
 
-```json
-{
-  "meta": { "title": "第 1 期", "episodeNo": 1, "date": "2026-08-27", "fps": 30, "width": 1920, "height": 1080 },
-  "speakers": [
-    { "id": "speaker1", "name": "老王", "color": "#ff6b6b", "avatar": "avatars/laowang.png", "fontFamily": "PingFang SC" },
-    { "id": "speaker2", "name": "小李", "color": "#4ecdc4", "avatar": "avatars/xiaoli.png", "fontFamily": "PingFang SC" }
-  ],
-  "tracks": [
-    { "speakerId": "speaker1", "file": "audio/laowang.wav" },
-    { "speakerId": "speaker2", "file": "audio/xiaoli.wav" }
-  ],
-  "cues": [
-    { "start": 0, "end": 3.5, "speakerId": "speaker1", "text": "大家好，欢迎来到本期电台节目。" },
-    { "start": 3.5, "end": 7, "speakerId": "speaker2", "text": "今天我们来聊聊最近的游戏。" }
-  ],
-  "style": {
-    "layout": "horizontal",
-    "highlight": "scaleBrightness",
-    "caption": "bar",
-    "background": { "type": "gradient", "colorFrom": "#1a1d24", "colorTo": "#2a2233", "angle": 180 },
-    "waveform": { "enabled": true, "position": "aboveCaption", "height": 60, "color": "#ffffff" }
-  }
-}
-```
+`examples/episode.example.json` 里有一个 2 人 30 秒对话的完整示例。点工作台顶部「载入示例」可一键读入。
 
 ## 首期不包含
 
@@ -74,23 +79,13 @@ npm run dev          # 启动可视化工作台（浏览器自动打开）
 - 头像表情 / 姿势切换
 - 多平台发布分发
 
-## 路线图
+## 设计参考
 
-- v0.2：把 remotion 渲染接回来（用 `npx remotion render` 命令行）
-- v0.3：Karaoke 逐字字幕
-- v0.4：头像表情 / 姿势分轨切换
-- v0.5：片头片尾 + 章节标记
-
-## 开发者命令
-
-```bash
-npm install          # 装依赖
-npm run dev          # 启动开发服务器（默认 5180 端口）
-npm run build:app    # 生产构建到 dist/
-npm run preview      # 预览生产构建
-npm run lint         # tsc --noEmit 类型检查
-```
+- 主题：Newsprint（杂志风格）
+- Macrostructure：Workbench
+- Nav：N9 Edge-aligned minimal
+- Footer：Ft2 Inline rule
 
 ## 反馈
 
-欢迎在 GitHub Issues 提需求和 bug。优先级最高的下一个功能是「remotion 渲染回写 + BGM 混音」。
+欢迎在 GitHub Issues 提需求和 bug。
