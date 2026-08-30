@@ -59,6 +59,32 @@ export const captionOverridesSchema = z.object({
   leaveSeconds: z.number().nonnegative().optional(),
 });
 
+export const highlightOverridesSchema = z.object({
+  inactiveScale: z.number().min(0).max(2).optional(),
+  inactiveBrightness: z.number().min(0).max(2).optional(),
+  inactiveSaturation: z.number().min(0).max(2).optional(),
+  inactiveOpacity: z.number().min(0).max(1).optional(),
+  inactiveGrayscale: z.number().min(0).max(1).optional(),
+  glowBlur: z.number().nonnegative().optional(),
+  glowSpread: z.number().nonnegative().optional(),
+  ringWidth: z.number().nonnegative().optional(),
+  transitionSeconds: z.number().nonnegative().optional(),
+});
+
+export const layoutOverridesSchema = z.object({
+  sizeCap: z.number().positive().optional(),
+  sizeFactor: z.number().positive().optional(),
+  hostSize: z.number().positive().optional(),
+  guestSize: z.number().positive().optional(),
+  centerYRatio: z.number().min(0).max(2).optional(),
+  centerXRatio: z.number().min(0).max(1).optional(),
+  hostYRatio: z.number().min(0).max(2).optional(),
+  guestYRatio: z.number().min(0).max(2).optional(),
+  arcCenterY: z.number().min(0).max(3).optional(),
+  arcRadiusX: z.number().positive().optional(),
+  arcRadiusY: z.number().positive().optional(),
+});
+
 export const styleSchema = z.object({
   layout: z.enum(["horizontal", "vertical", "hostWithGuests", "arc"]),
   highlight: z.enum(["scaleBrightness", "glowDimOthers"]),
@@ -66,6 +92,8 @@ export const styleSchema = z.object({
   background: backgroundSchema,
   waveform: waveformSchema,
   captionOverrides: captionOverridesSchema.optional(),
+  highlightOverrides: highlightOverridesSchema.optional(),
+  layoutOverrides: layoutOverridesSchema.optional(),
 });
 
 export const metaSchema = z.object({

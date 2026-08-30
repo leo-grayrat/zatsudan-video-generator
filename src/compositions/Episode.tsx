@@ -82,7 +82,7 @@ export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
   const durationSec = computeDurationSec(effective.cues);
   const totalFrames = Math.max(1, Math.round(durationSec * effective.meta.fps));
 
-  const { layout, highlight, caption, background, waveform, captionOverrides } = effective.style;
+  const { layout, highlight, caption, background, waveform, captionOverrides, highlightOverrides, layoutOverrides } = effective.style;
 
   // 波形位置（从 width 居中，向下偏 caption 上方或头像下方）
   const waveformX = width / 2;
@@ -105,6 +105,8 @@ export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
           currentSpeakerId={currentSpeakerId}
           layout={layout}
           highlight={highlight}
+          highlightOverrides={highlightOverrides ?? {}}
+          layoutOverrides={layoutOverrides ?? {}}
           width={width}
           height={height}
         >

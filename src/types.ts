@@ -69,6 +69,32 @@ export interface CaptionOverrides {
   leaveSeconds?: number;
 }
 
+export interface HighlightOverrides {
+  inactiveScale?: number;
+  inactiveBrightness?: number;
+  inactiveSaturation?: number;
+  inactiveOpacity?: number;
+  inactiveGrayscale?: number;
+  glowBlur?: number;
+  glowSpread?: number;
+  ringWidth?: number;
+  transitionSeconds?: number;
+}
+
+export interface LayoutOverrides {
+  sizeCap?: number;
+  sizeFactor?: number;
+  hostSize?: number;
+  guestSize?: number;
+  centerYRatio?: number;
+  centerXRatio?: number;
+  hostYRatio?: number;
+  guestYRatio?: number;
+  arcCenterY?: number;
+  arcRadiusX?: number;
+  arcRadiusY?: number;
+}
+
 export interface StyleConfig {
   layout: LayoutKind;
   highlight: HighlightKind;
@@ -76,6 +102,8 @@ export interface StyleConfig {
   background: BackgroundConfig;
   waveform: WaveformConfig;
   captionOverrides?: CaptionOverrides;
+  highlightOverrides?: HighlightOverrides;
+  layoutOverrides?: LayoutOverrides;
 }
 
 export interface EpisodeMeta {

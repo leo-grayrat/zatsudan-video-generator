@@ -1,28 +1,33 @@
 import React from "react";
-import { Img, staticFile, useCurrentFrame, interpolate, Easing } from "remotion";
-import type { HighlightKind, Speaker } from "../types";
+import { Img, staticFile, useCurrentFrame, useVideoConfig, interpolate, Easing } from "remotion";
+import type { HighlightKind, Speaker, HighlightOverrides } from "../types";
 import { STANDARD_EASE } from "../types";
 
 export interface SpeakerAvatarProps {
   speaker: Speaker;
   isActive: boolean;
   highlight: HighlightKind;
+  highlightOverrides: HighlightOverrides;
   size: number;
   position: { x: number; y: number };
 }
 
-const TRANSITION_FRAMES = 5; // ~150ms @ 30fps
-const CROSS_FRAMES = 2; // ~80ms @ 30ms
-
-export const SpeakerAvatar: React.FC<SpeakerAvatarProps> = ({ speaker, isActive, highlight, size, position }) => {
+export const SpeakerAvatar: React.FC<SpeakerAvatarProps> = ({ speaker, isActive, highlight, highlightOverrides, size, position }) => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
   const color = speaker.color;
   const fontFamily = speaker.fontFamily ?? "Noto Sans CJK SC, Inter, sans-serif";
 
-  // 用 spring 处理 active 切换：frame 单调递增，spring(0) 在 isActive 变化后重新从 0 开始
-  // Remotion 的 spring 需要一个 frame delta。我们用 isActive 作 key 触发 remount 不优雅，
-  // 改用显式插值：以 isActive 切换时刻为锚点。
-  // 简化策略：用 frame 与一个 ref 跟踪"上次 isActive 切换的 frame" 算 delta。
+  const inactiveScale = highlightOverrides.inactiveScale ?? 0.85;
+  const inactiveBrightness = highlightOverrides.inactiveBrightness ?? 0.55;
+  const inactiveSaturation = highlightOverrides.inactiveSaturation ?? 0.6;
+  const inactiveOpacity = highlightOverrides.inactiveOpacity ?? 0.55;
+  const inactiveGrayscale = highlightOverrides.inactiveGrayscale ?? 0.9;
+  const glowBlur = highlightOverrides.glowBlur ?? 32;
+  const glowSpread = highlightOverrides.glowSpread ?? 8;
+  const ringWidth = highlightOverrides.ringWidth ?? 4;
+  const transitionFrames = Math.max(1, Math.round((highlightOverrides.transitionSeconds ?? 5 / fps) * fps));
+
   const lastChangeRef = React.useRef<number>(0);
   const wasActiveRef = React.useRef<boolean>(isActive);
   if (wasActiveRef.current !== isActive) {
@@ -30,21 +35,20 @@ export const SpeakerAvatar: React.FC<SpeakerAvatarProps> = ({ speaker, isActive,
     wasActiveRef.current = isActive;
   }
   const since = frame - lastChangeRef.current;
-  const t = interpolate(since, [0, TRANSITION_FRAMES], [0, 1], {
+  const t = interpolate(since, [0, transitionFrames], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.bezier(...STANDARD_EASE),
   });
 
-  // 当前帧对应的"目标值"
-  const targetScale = isActive ? 1.0 : 0.85;
-  const fromScale = isActive ? 0.85 : 1.0;
+  const targetScale = isActive ? 1.0 : inactiveScale;
+  const fromScale = isActive ? inactiveScale : 1.0;
   const scale = interpolate(t, [0, 1], [fromScale, targetScale]);
-  const targetBrightness = isActive ? 1.0 : 0.55;
-  const fromBrightness = isActive ? 0.55 : 1.0;
+  const targetBrightness = isActive ? 1.0 : inactiveBrightness;
+  const fromBrightness = isActive ? inactiveBrightness : 1.0;
   const brightness = interpolate(t, [0, 1], [fromBrightness, targetBrightness]);
-  const targetOpacity = isActive ? 1.0 : 0.55;
-  const fromOpacity = isActive ? 0.55 : 1.0;
+  const targetOpacity = isActive ? 1.0 : inactiveOpacity;
+  const fromOpacity = isActive ? inactiveOpacity : 1.0;
   const opacity = interpolate(t, [0, 1], [fromOpacity, targetOpacity]);
   const labelColor = isActive ? color : "#9aa0a6";
 
@@ -81,7 +85,7 @@ export const SpeakerAvatar: React.FC<SpeakerAvatarProps> = ({ speaker, isActive,
             borderRadius: 9999,
             overflow: "hidden",
             transform: `scale(${scale})`,
-            filter: `brightness(${brightness}) saturate(${isActive ? 1.0 : 0.6})`,
+            filter: `brightness(${brightness}) saturate(${isActive ? 1.0 : inactiveSaturation})`,
             transformOrigin: "center center",
           }}
         >
@@ -106,7 +110,7 @@ export const SpeakerAvatar: React.FC<SpeakerAvatarProps> = ({ speaker, isActive,
           height: size,
           borderRadius: 9999,
           boxShadow: isActive
-            ? `0 0 32px 8px ${haloColor}, 0 0 0 4px ${ringColor}`
+            ? `0 0 ${glowBlur}px ${glowSpread}px ${haloColor}, 0 0 0 ${ringWidth}px ${ringColor}`
             : "0 0 0 2px rgba(255,255,255,0.08)",
         }}
       >
@@ -117,7 +121,7 @@ export const SpeakerAvatar: React.FC<SpeakerAvatarProps> = ({ speaker, isActive,
             borderRadius: 9999,
             overflow: "hidden",
             opacity,
-            filter: isActive ? "grayscale(0)" : "grayscale(0.9)",
+            filter: isActive ? "grayscale(0)" : `grayscale(${inactiveGrayscale})`,
           }}
         >
           <Img
