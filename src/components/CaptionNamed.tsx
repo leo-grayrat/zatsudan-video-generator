@@ -1,6 +1,6 @@
 import React from "react";
 import { useCurrentFrame, interpolate, Easing, AbsoluteFill } from "remotion";
-import type { Cue, Speaker } from "../types";
+import type { Cue, Speaker, CaptionOverrides } from "../types";
 import { STANDARD_EASE } from "../types";
 
 interface Props {
@@ -8,19 +8,26 @@ interface Props {
   speakers: Speaker[];
   currentTimeSec: number;
   width: number;
+  overrides: CaptionOverrides;
 }
 
-export const CaptionNamed: React.FC<Props> = ({ cues, speakers, currentTimeSec, width }) => {
+export const CaptionNamed: React.FC<Props> = ({ cues, speakers, currentTimeSec, width, overrides }) => {
   const active = cues.find((c) => currentTimeSec >= c.start && currentTimeSec < c.end);
   if (!active) return null;
   const speaker = speakers.find((s) => s.id === active.speakerId);
   const color = speaker?.color ?? "#ffffff";
   const fontFamily = speaker?.fontFamily ?? "Noto Sans CJK SC, Inter, sans-serif";
-  const textColor = speaker?.textColor ?? "#ffffff";
+  const textColor = overrides.textColor ?? speaker?.textColor ?? "#ffffff";
+  const fontSize = overrides.fontSize ?? 42;
+  const fontWeight = overrides.fontWeight ?? 600;
+  const lineHeight = overrides.lineHeight ?? 1.4;
+  const nameFontSize = overrides.nameFontSize ?? 28;
+  const bottom = overrides.bottom ?? 60;
+  const marginX = overrides.marginX ?? 0.08;
 
   const local = (currentTimeSec - active.start);
-  const enter = interpolate(local, [0, 0.2], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(...STANDARD_EASE) });
-  const leave = interpolate(currentTimeSec, [active.end - 0.2, active.end], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(...STANDARD_EASE) });
+  const enter = interpolate(local, [0, overrides.enterSeconds ?? 0.2], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(...STANDARD_EASE) });
+  const leave = interpolate(currentTimeSec, [active.end - (overrides.leaveSeconds ?? 0.2), active.end], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(...STANDARD_EASE) });
   const opacity = Math.min(enter, leave);
 
   return (
@@ -28,9 +35,9 @@ export const CaptionNamed: React.FC<Props> = ({ cues, speakers, currentTimeSec, 
       <div
         style={{
           position: "absolute",
-          left: width * 0.08,
-          right: width * 0.08,
-          bottom: 60,
+          left: width * marginX,
+          right: width * marginX,
+          bottom,
           opacity,
           fontFamily,
         }}
@@ -42,7 +49,7 @@ export const CaptionNamed: React.FC<Props> = ({ cues, speakers, currentTimeSec, 
             color: "#0a0a0a",
             padding: "6px 18px",
             borderRadius: 8,
-            fontSize: 28,
+            fontSize: nameFontSize,
             fontWeight: 700,
             marginBottom: 10,
             boxShadow: `0 4px 16px ${color}88`,
@@ -53,9 +60,9 @@ export const CaptionNamed: React.FC<Props> = ({ cues, speakers, currentTimeSec, 
         <div
           style={{
             color: textColor,
-            fontSize: 42,
-            fontWeight: 600,
-            lineHeight: 1.4,
+            fontSize,
+            fontWeight,
+            lineHeight,
             textShadow: "0 2px 12px rgba(0,0,0,0.7)",
           }}
         >

@@ -1,7 +1,6 @@
 import React from "react";
 import { useCurrentFrame, interpolate, Easing, AbsoluteFill, useVideoConfig } from "remotion";
-import { staticFile } from "remotion";
-import type { Cue, Speaker } from "../types";
+import type { Cue, Speaker, CaptionOverrides } from "../types";
 import { STANDARD_EASE } from "../types";
 
 interface Props {
@@ -9,9 +8,10 @@ interface Props {
   speakers: Speaker[];
   currentTimeSec: number;
   width: number;
+  overrides: CaptionOverrides;
 }
 
-export const CaptionBar: React.FC<Props> = ({ cues, speakers, currentTimeSec, width }) => {
+export const CaptionBar: React.FC<Props> = ({ cues, speakers, currentTimeSec, width, overrides }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const active = cues.find((c) => currentTimeSec >= c.start && currentTimeSec < c.end);
@@ -19,11 +19,21 @@ export const CaptionBar: React.FC<Props> = ({ cues, speakers, currentTimeSec, wi
   const speaker = speakers.find((s) => s.id === active.speakerId);
   const color = speaker?.color ?? "#ffffff";
   const fontFamily = speaker?.fontFamily ?? "Noto Sans CJK SC, Inter, sans-serif";
-  const textColor = speaker?.textColor ?? "#ffffff";
+  const textColor = overrides.textColor ?? speaker?.textColor ?? "#ffffff";
+  const fontSize = overrides.fontSize ?? 44;
+  const fontWeight = overrides.fontWeight ?? 600;
+  const lineHeight = overrides.lineHeight ?? 1.35;
+  const bottom = overrides.bottom ?? 48;
+  const marginX = overrides.marginX ?? 0.08;
+  const padding = overrides.padding ?? "20px 36px";
+  const borderRadius = overrides.borderRadius ?? 16;
 
   const local = (currentTimeSec - active.start) * fps;
-  const enter = interpolate(local, [0, 6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(...STANDARD_EASE) });
-  const leave = interpolate(local, [Math.max(0, (active.end - active.start) * fps - 6), (active.end - active.start) * fps], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(...STANDARD_EASE) });
+  const durationFrames = (active.end - active.start) * fps;
+  const enterFrames = (overrides.enterSeconds ?? 6 / fps) * fps;
+  const leaveFrames = (overrides.leaveSeconds ?? 6 / fps) * fps;
+  const enter = interpolate(local, [0, enterFrames], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(...STANDARD_EASE) });
+  const leave = interpolate(local, [Math.max(0, durationFrames - leaveFrames), durationFrames], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(...STANDARD_EASE) });
   const opacity = Math.min(enter, leave);
 
   return (
@@ -31,18 +41,18 @@ export const CaptionBar: React.FC<Props> = ({ cues, speakers, currentTimeSec, wi
       <div
         style={{
           position: "absolute",
-          left: width * 0.08,
-          right: width * 0.08,
-          bottom: 48,
-          padding: "20px 36px",
+          left: width * marginX,
+          right: width * marginX,
+          bottom,
+          padding,
           background: `linear-gradient(90deg, ${color}cc 0%, ${color}99 100%)`,
-          borderRadius: 16,
+          borderRadius,
           opacity,
           fontFamily,
           color: textColor,
-          fontSize: 44,
-          fontWeight: 600,
-          lineHeight: 1.35,
+          fontSize,
+          fontWeight,
+          lineHeight,
           letterSpacing: "0.01em",
           boxShadow: `0 8px 32px ${color}55`,
           backdropFilter: "blur(6px)",

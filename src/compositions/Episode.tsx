@@ -82,13 +82,14 @@ export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
   const durationSec = computeDurationSec(effective.cues);
   const totalFrames = Math.max(1, Math.round(durationSec * effective.meta.fps));
 
-  const { layout, highlight, caption, background, waveform } = effective.style;
+  const { layout, highlight, caption, background, waveform, captionOverrides } = effective.style;
 
   // 波形位置（从 width 居中，向下偏 caption 上方或头像下方）
   const waveformX = width / 2;
+  const captionBottom = captionOverrides?.bottom ?? 48;
   const waveformY = caption === "galgame"
-    ? height - 48 - 220 - 20
-    : height - 48 - 140;
+    ? height - captionBottom - (captionOverrides?.boxHeight ?? 220) - 20
+    : height - captionBottom - 140;
 
   return (
     <AbsoluteFill>
@@ -127,6 +128,7 @@ export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
             speakers={effective.speakers}
             currentTimeSec={currentTimeSec}
             width={width}
+            overrides={captionOverrides ?? {}}
           />
         )}
         {caption === "named" && (
@@ -135,6 +137,7 @@ export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
             speakers={effective.speakers}
             currentTimeSec={currentTimeSec}
             width={width}
+            overrides={captionOverrides ?? {}}
           />
         )}
         {caption === "galgame" && (
@@ -144,6 +147,7 @@ export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
             currentTimeSec={currentTimeSec}
             width={width}
             height={height}
+            overrides={captionOverrides ?? {}}
           />
         )}
 
