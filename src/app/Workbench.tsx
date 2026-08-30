@@ -715,6 +715,40 @@ const inputBaseStyle = (): React.CSSProperties => ({
   boxSizing: "border-box",
 });
 
+const FineNum: React.FC<{
+  label: string;
+  value: number | undefined;
+  onChange: (v: number | undefined) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+}> = ({ label, value, onChange, min, max, step }) => (
+  <div>
+    <div style={{ fontSize: tokens.text.xs, color: tokens.color.inkMute, marginBottom: 2 }}>{label}</div>
+    <input
+      type="number"
+      min={min}
+      max={max}
+      step={step}
+      value={value ?? ""}
+      onChange={(e) => onChange(e.target.value === "" ? undefined : +e.target.value)}
+      style={inputBaseStyle()}
+    />
+  </div>
+);
+
+const FineStr: React.FC<{ label: string; value: string | undefined; onChange: (v: string | undefined) => void }> = ({ label, value, onChange }) => (
+  <div>
+    <div style={{ fontSize: tokens.text.xs, color: tokens.color.inkMute, marginBottom: 2 }}>{label}</div>
+    <input
+      type="text"
+      value={value ?? ""}
+      onChange={(e) => onChange(e.target.value === "" ? undefined : e.target.value)}
+      style={inputBaseStyle()}
+    />
+  </div>
+);
+
 const SpeakersEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig) => void }> = ({ config, onChange }) => {
   const add = () => {
     const idx = config.speakers.length + 1;
@@ -873,6 +907,18 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
   const updateWave = (patch: Partial<EpisodeConfig["style"]["waveform"]>) =>
     onChange({ ...config, style: { ...config.style, waveform: { ...config.style.waveform, ...patch } } });
 
+  const captionOverrides = config.style.captionOverrides;
+  const setCap = (patch: Partial<NonNullable<EpisodeConfig["style"]["captionOverrides"]>>) => {
+    const merged: NonNullable<EpisodeConfig["style"]["captionOverrides"]> = { ...captionOverrides, ...patch };
+    (Object.keys(merged) as (keyof NonNullable<EpisodeConfig["style"]["captionOverrides"]>)[]).forEach((k) => {
+      if (merged[k] === undefined) delete merged[k];
+    });
+    onChange({
+      ...config,
+      style: { ...config.style, captionOverrides: Object.keys(merged).length > 0 ? merged : undefined },
+    });
+  };
+
   return (
     <div>
       <SectionHead number="V." title={STRINGS.style.title} lede="头像怎么排、字幕怎么压、波形放哪，一处可调。" />
@@ -935,6 +981,27 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
           onChange={(v) => update({ caption: v as EpisodeConfig["style"]["caption"] })}
           options={STRINGS.style.caption}
         />
+      </Field>
+
+      <Field label={STRINGS.style.captionFineTitle} hint={STRINGS.style.captionFineHint}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: `${tokens.space[3]}px ${tokens.space[4]}px`, marginBottom: tokens.space[3] }}>
+          <FineNum label={STRINGS.style.captionFontSize} value={captionOverrides?.fontSize} min={8} onChange={(v) => setCap({ fontSize: v })} />
+          <FineNum label={STRINGS.style.captionFontWeight} value={captionOverrides?.fontWeight} min={100} max={900} step={100} onChange={(v) => setCap({ fontWeight: v })} />
+          <FineNum label={STRINGS.style.captionLineHeight} value={captionOverrides?.lineHeight} min={0.5} step={0.05} onChange={(v) => setCap({ lineHeight: v })} />
+          <FineNum label={STRINGS.style.captionBottom} value={captionOverrides?.bottom} min={0} onChange={(v) => setCap({ bottom: v })} />
+          <FineNum label={STRINGS.style.captionMarginX} value={captionOverrides?.marginX} min={0} max={0.5} step={0.01} onChange={(v) => setCap({ marginX: v })} />
+          <FineNum label={STRINGS.style.captionRadius} value={captionOverrides?.borderRadius} min={0} onChange={(v) => setCap({ borderRadius: v })} />
+          <FineNum label={STRINGS.style.nameFontSize} value={captionOverrides?.nameFontSize} min={8} onChange={(v) => setCap({ nameFontSize: v })} />
+          <FineNum label={STRINGS.style.nameBoxWidth} value={captionOverrides?.nameBoxWidth} min={0} onChange={(v) => setCap({ nameBoxWidth: v })} />
+          <FineNum label={STRINGS.style.boxHeight} value={captionOverrides?.boxHeight} min={0} onChange={(v) => setCap({ boxHeight: v })} />
+          <FineNum label={STRINGS.style.enterSeconds} value={captionOverrides?.enterSeconds} min={0} step={0.05} onChange={(v) => setCap({ enterSeconds: v })} />
+          <FineNum label={STRINGS.style.leaveSeconds} value={captionOverrides?.leaveSeconds} min={0} step={0.05} onChange={(v) => setCap({ leaveSeconds: v })} />
+          <FineStr label={STRINGS.style.captionPadding} value={captionOverrides?.padding} onChange={(v) => setCap({ padding: v })} />
+        </div>
+        <div style={{ marginBottom: tokens.space[3] }}>
+          <div style={{ fontSize: tokens.text.xs, color: tokens.color.inkMute, marginBottom: 2 }}>{STRINGS.style.captionTextColor}</div>
+          <ColorInput value={captionOverrides?.textColor ?? "#ffffff"} onChange={(v) => setCap({ textColor: v })} />
+        </div>
       </Field>
 
       <Field label={STRINGS.style.backgroundTitle}>
