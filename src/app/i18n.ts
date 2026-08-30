@@ -257,6 +257,11 @@ export const STRINGS = {
     layoutArcCenterY: "弧圆心竖直",
     layoutArcRadiusX: "弧半径横",
     layoutArcRadiusY: "弧半径竖",
+    savePresetTitle: "保存为预设",
+    savePresetPlaceholder: "给这套样式起个名字…",
+    savePresetButton: "保存",
+    customPresetsTitle: "我的预设",
+    removePreset: "删",
   },
 
   toast: {

@@ -9,7 +9,7 @@ import { Episode } from "../compositions/Episode";
 import { tokens } from "./tokens";
 import { STRINGS } from "./i18n";
 import { Button, Field, ColorInput, NumberField, Select, EmptyState, SectionHead, Rule, Confirm, BoolField } from "./ui";
-import { DEFAULT_CONFIG } from "./state";
+import { DEFAULT_CONFIG, loadPresets, savePresets, type PresetMap } from "./state";
 import { loadExample } from "./exampleLoader";
 import { importSubtitleFile } from "./subtitleImport";
 import { checkServer, startRender, pollJob, downloadUrl, type JobInfo } from "./renderClient";
@@ -901,6 +901,24 @@ const CuesEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig)
 
 const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig) => void }> = ({ config, onChange }) => {
   const applyPreset = (style: EpisodeConfig["style"]) => onChange({ ...config, style: { ...config.style, ...style } });
+
+  const [presetName, setPresetName] = useState("");
+  const [customPresets, setCustomPresets] = useState<PresetMap>(() => loadPresets());
+
+  const saveCustomPreset = () => {
+    const name = presetName.trim();
+    if (!name) return;
+    const next: PresetMap = { ...customPresets, [name]: config.style };
+    setCustomPresets(next);
+    savePresets(next);
+    setPresetName("");
+  };
+  const removeCustomPreset = (name: string) => {
+    const next: PresetMap = { ...customPresets };
+    delete next[name];
+    setCustomPresets(next);
+    savePresets(next);
+  };
   const update = (patch: Partial<EpisodeConfig["style"]>) => onChange({ ...config, style: { ...config.style, ...patch } });
   const updateBg = (patch: Partial<EpisodeConfig["style"]["background"]>) =>
     onChange({ ...config, style: { ...config.style, background: { ...config.style.background, ...patch } } });
@@ -982,6 +1000,60 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
               <div style={{ fontSize: tokens.text.xs, color: tokens.color.inkMute, lineHeight: 1.4 }}>{p.desc}</div>
             </button>
           ))}
+        </div>
+
+        <div style={{ marginTop: tokens.space[4] }}>
+          <div style={{ fontSize: tokens.text.xs, color: tokens.color.inkSoft, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: tokens.space[2] }}>{STRINGS.style.savePresetTitle}</div>
+          <div style={{ display: "flex", gap: tokens.space[2], marginBottom: tokens.space[3] }}>
+            <input
+              type="text"
+              value={presetName}
+              onChange={(e) => setPresetName(e.target.value)}
+              placeholder={STRINGS.style.savePresetPlaceholder}
+              style={{ ...inputBaseStyle(), flex: 1 }}
+            />
+            <button
+              onClick={saveCustomPreset}
+              disabled={!presetName.trim()}
+              style={{
+                background: presetName.trim() ? tokens.color.ink : tokens.color.ruleSoft,
+                color: presetName.trim() ? tokens.color.paper : tokens.color.inkMute,
+                border: `${tokens.rule.body} solid ${tokens.color.ink}`,
+                borderRadius: 0,
+                padding: `6px ${tokens.space[3]}`,
+                cursor: presetName.trim() ? "pointer" : "not-allowed",
+                fontFamily: tokens.font.body,
+                fontSize: tokens.text.base,
+                whiteSpace: "nowrap",
+              }}
+            >
+              {STRINGS.style.savePresetButton}
+            </button>
+          </div>
+
+          {Object.keys(customPresets).length > 0 && (
+            <div>
+              <div style={{ fontSize: tokens.text.xs, color: tokens.color.inkMute, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: tokens.space[2] }}>{STRINGS.style.customPresetsTitle}</div>
+              <div style={{ display: "flex", flexDirection: "column", gap: tokens.space[2] }}>
+                {Object.entries(customPresets).map(([name, style]) => (
+                  <div key={name} style={{ display: "flex", alignItems: "center", gap: tokens.space[2], border: `${tokens.rule.hair} solid ${tokens.color.ruleSoft}`, padding: `${tokens.space[2]}px ${tokens.space[3]}px` }}>
+                    <button
+                      onClick={() => applyPreset(style)}
+                      style={{ flex: 1, textAlign: "left", background: "transparent", border: "none", cursor: "pointer", fontFamily: tokens.font.body, fontSize: tokens.text.base, color: tokens.color.ink, padding: 0 }}
+                    >
+                      {name}
+                    </button>
+                    <button
+                      onClick={() => removeCustomPreset(name)}
+                      style={{ background: "transparent", border: "none", cursor: "pointer", fontFamily: tokens.font.body, fontSize: tokens.text.xs, color: tokens.color.accent, padding: 0 }}
+                    >
+                      {STRINGS.style.removePreset}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
