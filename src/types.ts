@@ -53,12 +53,29 @@ export interface WaveformConfig {
   color: string;
 }
 
+export interface CaptionOverrides {
+  fontSize?: number;
+  fontWeight?: number;
+  lineHeight?: number;
+  textColor?: string;
+  bottom?: number;
+  marginX?: number;
+  padding?: string;
+  borderRadius?: number;
+  nameFontSize?: number;
+  nameBoxWidth?: number;
+  boxHeight?: number;
+  enterSeconds?: number;
+  leaveSeconds?: number;
+}
+
 export interface StyleConfig {
   layout: LayoutKind;
   highlight: HighlightKind;
   caption: CaptionKind;
   background: BackgroundConfig;
   waveform: WaveformConfig;
+  captionOverrides?: CaptionOverrides;
 }
 
 export interface EpisodeMeta {

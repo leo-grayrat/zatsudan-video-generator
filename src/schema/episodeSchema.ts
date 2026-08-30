@@ -43,12 +43,29 @@ export const waveformSchema = z.object({
   color: z.string(),
 });
 
+export const captionOverridesSchema = z.object({
+  fontSize: z.number().int().positive().optional(),
+  fontWeight: z.number().int().positive().optional(),
+  lineHeight: z.number().positive().optional(),
+  textColor: z.string().regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/).optional(),
+  bottom: z.number().nonnegative().optional(),
+  marginX: z.number().min(0).max(0.5).optional(),
+  padding: z.string().optional(),
+  borderRadius: z.number().nonnegative().optional(),
+  nameFontSize: z.number().int().positive().optional(),
+  nameBoxWidth: z.number().positive().optional(),
+  boxHeight: z.number().positive().optional(),
+  enterSeconds: z.number().nonnegative().optional(),
+  leaveSeconds: z.number().nonnegative().optional(),
+});
+
 export const styleSchema = z.object({
   layout: z.enum(["horizontal", "vertical", "hostWithGuests", "arc"]),
   highlight: z.enum(["scaleBrightness", "glowDimOthers"]),
   caption: z.enum(["bar", "named", "galgame"]),
   background: backgroundSchema,
   waveform: waveformSchema,
+  captionOverrides: captionOverridesSchema.optional(),
 });
 
 export const metaSchema = z.object({
