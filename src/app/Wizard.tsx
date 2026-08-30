@@ -74,7 +74,7 @@ export const Wizard: React.FC<Props> = ({ config, onChange, onComplete, onToast 
           </h1>
           <p
             style={{
-              margin: `${tokens.space[3]}px 0 0`,
+              margin: `${tokens.space[3]} 0 0`,
               fontFamily: tokens.font.display,
               fontStyle: "italic",
               fontSize: tokens.text.md,
@@ -101,7 +101,7 @@ export const Wizard: React.FC<Props> = ({ config, onChange, onComplete, onToast 
                   border: "none",
                   borderLeft: `${tokens.rule.heavy} solid ${active ? tokens.color.accent : "transparent"}`,
                   color: active ? tokens.color.ink : done ? tokens.color.inkSoft : tokens.color.inkMute,
-                  padding: `${tokens.space[3]}px ${tokens.space[4]}px`,
+                  padding: `${tokens.space[3]} ${tokens.space[4]}`,
                   cursor: "pointer",
                   display: "flex",
                   alignItems: "baseline",
@@ -170,7 +170,7 @@ export const Wizard: React.FC<Props> = ({ config, onChange, onComplete, onToast 
             </h2>
             <p
               style={{
-                margin: `${tokens.space[4]}px 0 ${tokens.space[3]}px`,
+                margin: `${tokens.space[4]} 0 ${tokens.space[3]}`,
                 fontFamily: tokens.font.display,
                 fontStyle: "italic",
                 fontSize: tokens.text.lg,
@@ -184,7 +184,7 @@ export const Wizard: React.FC<Props> = ({ config, onChange, onComplete, onToast 
               style={{
                 background: tokens.color.paperSunken,
                 borderLeft: `${tokens.rule.heavy} solid ${tokens.color.accent}`,
-                padding: `${tokens.space[3]}px ${tokens.space[4]}px`,
+                padding: `${tokens.space[3]} ${tokens.space[4]}`,
                 fontSize: tokens.text.sm,
                 color: tokens.color.inkSoft,
                 fontFamily: tokens.font.body,
@@ -220,7 +220,7 @@ export const Wizard: React.FC<Props> = ({ config, onChange, onComplete, onToast 
             borderTop: `${tokens.rule.heavy} solid ${tokens.color.ink}`,
             display: "flex",
             alignItems: "center",
-            padding: `0 ${tokens.space[12]}px`,
+            padding: `0 ${tokens.space[12]}`,
             gap: tokens.space[3],
             flexShrink: 0,
           }}

@@ -271,7 +271,7 @@ export const Workbench: React.FC<Props> = ({ config, onChange, onToast, onShowWi
       <main style={{ display: "flex", flexDirection: "column", background: tokens.color.paperSunken, overflow: "hidden" }}>
         <div
           style={{
-            padding: `${tokens.space[3]}px ${tokens.space[5]}px`,
+            padding: `${tokens.space[3]} ${tokens.space[5]}`,
             borderBottom: `${tokens.rule.hair} solid ${tokens.color.ruleSoft}`,
             display: "flex",
             alignItems: "center",
@@ -376,7 +376,7 @@ export const Workbench: React.FC<Props> = ({ config, onChange, onToast, onShowWi
         </div>
 
         <div style={{ background: tokens.color.paper, borderTop: `${tokens.rule.hair} solid ${tokens.color.ruleSoft}` }}>
-          <div style={{ padding: `${tokens.space[3]}px ${tokens.space[5]}px ${tokens.space[2]}px` }}>
+          <div style={{ padding: `${tokens.space[3]} ${tokens.space[5]} ${tokens.space[2]}` }}>
             <div style={{ display: "flex", alignItems: "baseline", gap: tokens.space[3], marginBottom: tokens.space[2] }}>
               <span style={{ fontFamily: tokens.font.display, fontStyle: "italic", color: tokens.color.accent }}>—</span>
               <span style={{ fontSize: tokens.text.xs, color: tokens.color.inkMute, letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 600 }}>
@@ -384,7 +384,7 @@ export const Workbench: React.FC<Props> = ({ config, onChange, onToast, onShowWi
               </span>
             </div>
             {config.cues.length === 0 ? (
-              <div style={{ color: tokens.color.inkMute, fontSize: tokens.text.sm, padding: `${tokens.space[3]}px 0`, textAlign: "center" }}>
+              <div style={{ color: tokens.color.inkMute, fontSize: tokens.text.sm, padding: `${tokens.space[3]} 0`, textAlign: "center" }}>
                 {STRINGS.workbench.timelineEmpty}
               </div>
             ) : (
@@ -394,7 +394,7 @@ export const Workbench: React.FC<Props> = ({ config, onChange, onToast, onShowWi
           <div
             style={{
               height: 56,
-              padding: `0 ${tokens.space[5]}px`,
+              padding: `0 ${tokens.space[5]}`,
               display: "flex",
               alignItems: "center",
               gap: tokens.space[3],
@@ -464,7 +464,7 @@ const TocItem: React.FC<{ roman: string; label: string; count?: number; active: 
       color: active ? tokens.color.ink : tokens.color.inkSoft,
       border: "none",
       borderLeft: `${tokens.rule.heavy} solid ${active ? tokens.color.accent : "transparent"}`,
-      padding: `${tokens.space[3]}px ${tokens.space[5]}px`,
+      padding: `${tokens.space[3]} ${tokens.space[5]}`,
       cursor: "pointer",
       display: "flex",
       alignItems: "baseline",
@@ -503,7 +503,7 @@ const RenderStatus: React.FC<{ state: RenderState }> = ({ state }) => {
     <div
       style={{
         marginTop: tokens.space[3],
-        padding: `${tokens.space[2]}px ${tokens.space[3]}px`,
+        padding: `${tokens.space[2]} ${tokens.space[3]}`,
         background: tokens.color.paperSunken,
         border: `${tokens.rule.hair} solid ${color}`,
         fontSize: tokens.text.xs,
@@ -1242,7 +1242,7 @@ const Segmented: React.FC<{ value: string; onChange: (v: string) => void; option
             color: active ? tokens.color.paper : tokens.color.ink,
             border: "none",
             borderRight: i < options.length - 1 ? `${tokens.rule.body} solid ${tokens.color.ink}` : "none",
-            padding: `${tokens.space[2]}px ${tokens.space[2]}px`,
+            padding: `${tokens.space[2]} ${tokens.space[2]}`,
             cursor: "pointer",
             textAlign: "left",
             fontFamily: tokens.font.body,
@@ -1258,7 +1258,7 @@ const Segmented: React.FC<{ value: string; onChange: (v: string) => void; option
 );
 
 const eyebrowStyle = (): React.CSSProperties => ({
-  margin: `0 0 ${tokens.space[3]}px`,
+  margin: `0 0 ${tokens.space[3]}`,
   fontSize: tokens.text.xs,
   color: tokens.color.inkSoft,
   letterSpacing: "0.1em",

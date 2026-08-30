@@ -61,7 +61,7 @@ export const App: React.FC = () => {
           height: 56,
           background: tokens.color.paper,
           borderBottom: `${tokens.rule.body} solid ${tokens.color.ink}`,
-          padding: `0 ${tokens.space[6]}px`,
+          padding: `0 ${tokens.space[6]}`,
           display: "flex",
           alignItems: "center",
           flexShrink: 0,
@@ -133,7 +133,7 @@ export const App: React.FC = () => {
                 height: 36,
                 background: tokens.color.paper,
                 borderTop: `${tokens.rule.hair} solid ${tokens.color.ruleSoft}`,
-                padding: `0 ${tokens.space[6]}px`,
+                padding: `0 ${tokens.space[6]}`,
                 display: "flex",
                 alignItems: "center",
                 gap: tokens.space[5],
@@ -212,14 +212,14 @@ export const App: React.FC = () => {
               >
                 {STRINGS.faq.title}
               </h2>
-              <dl style={{ margin: `${tokens.space[5]}px 0 0` }}>
+              <dl style={{ margin: `${tokens.space[5]} 0 0` }}>
                 {STRINGS.faq.items.map((item, i) => (
-                  <div key={i} style={{ borderTop: `${tokens.rule.hair} solid ${tokens.color.ruleSoft}`, padding: `${tokens.space[3]}px 0` }}>
+                  <div key={i} style={{ borderTop: `${tokens.rule.hair} solid ${tokens.color.ruleSoft}`, padding: `${tokens.space[3]} 0` }}>
                     <dt style={{ fontFamily: tokens.font.display, fontWeight: 700, fontSize: tokens.text.md, marginBottom: 4 }}>{item.q}</dt>
                     <dd style={{ margin: 0, fontSize: tokens.text.base, color: tokens.color.inkSoft, lineHeight: 1.6 }}>{item.a}</dd>
                   </div>
                 ))}
-                <div style={{ borderTop: `${tokens.rule.hair} solid ${tokens.color.ruleSoft}`, padding: `${tokens.space[3]}px 0` }}>
+                <div style={{ borderTop: `${tokens.rule.hair} solid ${tokens.color.ruleSoft}`, padding: `${tokens.space[3]} 0` }}>
                   <dt style={{ fontFamily: tokens.font.display, fontWeight: 700, fontSize: tokens.text.md, marginBottom: 4 }}>{STRINGS.shortcut.title}</dt>
                   <dd style={{ margin: 0, fontSize: tokens.text.base, color: tokens.color.inkSoft, lineHeight: 1.8 }}>
                     {STRINGS.shortcut.items.map((s, i) => {

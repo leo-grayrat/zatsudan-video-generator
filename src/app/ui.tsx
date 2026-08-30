@@ -259,7 +259,7 @@ export const BoolField: React.FC<{ label: string; value: boolean; onChange: (v: 
       cursor: "pointer",
       fontSize: tokens.text.base,
       color: tokens.color.ink,
-      padding: `${tokens.space[2]}px 0`,
+      padding: `${tokens.space[2]} 0`,
       fontFamily: tokens.font.body,
     }}
   >
@@ -418,7 +418,7 @@ export const Confirm: React.FC<{
       </div>
       <h2
         style={{
-          margin: `0 0 ${tokens.space[3]}px`,
+          margin: `0 0 ${tokens.space[3]}`,
           fontFamily: tokens.font.display,
           fontSize: tokens.text.xl,
           fontWeight: 700,
@@ -428,7 +428,7 @@ export const Confirm: React.FC<{
       >
         {title}
       </h2>
-      <p style={{ margin: `0 0 ${tokens.space[6]}px`, color: tokens.color.inkSoft, fontSize: tokens.text.base, lineHeight: 1.6 }}>
+      <p style={{ margin: `0 0 ${tokens.space[6]}`, color: tokens.color.inkSoft, fontSize: tokens.text.base, lineHeight: 1.6 }}>
         {body}
       </p>
       <div style={{ display: "flex", gap: tokens.space[2], justifyContent: "flex-end" }}>
@@ -481,7 +481,7 @@ export const SectionHead: React.FC<{ number: string; title: string; lede?: strin
     {lede && (
       <p
         style={{
-          margin: `${tokens.space[3]}px 0 0 0`,
+          margin: `${tokens.space[3]} 0 0 0`,
           fontFamily: tokens.font.display,
           fontSize: tokens.text.md,
           color: tokens.color.inkSoft,
@@ -518,7 +518,7 @@ export const EmptyState: React.FC<{ icon?: string; message: string; cta?: { labe
   <div
     style={{
       border: `${tokens.rule.body} dashed ${tokens.color.ruleSoft}`,
-      padding: `${tokens.space[6]}px ${tokens.space[4]}px`,
+      padding: `${tokens.space[6]} ${tokens.space[4]}`,
       textAlign: "center",
       color: tokens.color.inkMute,
       fontSize: tokens.text.base,
