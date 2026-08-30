@@ -1014,7 +1014,7 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
         </div>
 
         <div style={{ marginTop: tokens.space[4] }}>
-          <div style={{ fontSize: tokens.text.xs, color: tokens.color.inkSoft, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: tokens.space[2] }}>{STRINGS.style.savePresetTitle}</div>
+          <div style={{ fontSize: tokens.text.xs, color: tokens.color.inkSoft, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: tokens.space[2] }}>{STRINGS.style.savePresetTitle}</div>
           <div style={{ display: "flex", gap: tokens.space[2], marginBottom: tokens.space[3] }}>
             <input
               type="text"
@@ -1044,10 +1044,10 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
 
           {Object.keys(customPresets).length > 0 && (
             <div>
-              <div style={{ fontSize: tokens.text.xs, color: tokens.color.inkMute, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: tokens.space[2] }}>{STRINGS.style.customPresetsTitle}</div>
+              <div style={{ fontSize: tokens.text.xs, color: tokens.color.inkSoft, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: tokens.space[2] }}>{STRINGS.style.customPresetsTitle}</div>
               <div style={{ display: "flex", flexDirection: "column", gap: tokens.space[2] }}>
                 {Object.entries(customPresets).map(([name, style]) => (
-                  <div key={name} style={{ display: "flex", alignItems: "center", gap: tokens.space[2], border: `${tokens.rule.hair} solid ${tokens.color.ruleSoft}`, padding: `${tokens.space[2]}px ${tokens.space[3]}px` }}>
+                  <div key={name} style={{ display: "flex", alignItems: "center", gap: tokens.space[2], border: `${tokens.rule.hair} solid ${tokens.color.ruleSoft}`, padding: `${tokens.space[2]} ${tokens.space[3]}` }}>
                     <button
                       onClick={() => applyPreset(style)}
                       style={{ flex: 1, textAlign: "left", background: "transparent", border: "none", cursor: "pointer", fontFamily: tokens.font.body, fontSize: tokens.text.base, color: tokens.color.ink, padding: 0 }}
@@ -1079,7 +1079,7 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
       </Field>
 
       <Field label={STRINGS.style.layoutFineTitle} hint={STRINGS.style.layoutFineHint}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: `${tokens.space[3]}px ${tokens.space[4]}px` }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: `${tokens.space[3]} ${tokens.space[4]}` }}>
           <FineNum label={STRINGS.style.layoutSizeCap} value={layoutOverrides?.sizeCap} min={0} onChange={(v) => setLayout({ sizeCap: v })} />
           <FineNum label={STRINGS.style.layoutSizeFactor} value={layoutOverrides?.sizeFactor} min={0.5} step={0.1} onChange={(v) => setLayout({ sizeFactor: v })} />
           <FineNum label={STRINGS.style.layoutHostSize} value={layoutOverrides?.hostSize} min={0} onChange={(v) => setLayout({ hostSize: v })} />
@@ -1105,7 +1105,7 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
       </Field>
 
       <Field label={STRINGS.style.highlightFineTitle} hint={STRINGS.style.highlightFineHint}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: `${tokens.space[3]}px ${tokens.space[4]}px` }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: `${tokens.space[3]} ${tokens.space[4]}` }}>
           <FineNum label={STRINGS.style.highlightInactiveScale} value={highlightOverrides?.inactiveScale} min={0} max={2} step={0.05} onChange={(v) => setHighlight({ inactiveScale: v })} />
           <FineNum label={STRINGS.style.highlightInactiveBrightness} value={highlightOverrides?.inactiveBrightness} min={0} max={2} step={0.05} onChange={(v) => setHighlight({ inactiveBrightness: v })} />
           <FineNum label={STRINGS.style.highlightInactiveSaturation} value={highlightOverrides?.inactiveSaturation} min={0} max={2} step={0.05} onChange={(v) => setHighlight({ inactiveSaturation: v })} />
@@ -1128,7 +1128,7 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
       </Field>
 
       <Field label={STRINGS.style.captionFineTitle} hint={STRINGS.style.captionFineHint}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: `${tokens.space[3]}px ${tokens.space[4]}px`, marginBottom: tokens.space[3] }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: `${tokens.space[3]} ${tokens.space[4]}`, marginBottom: tokens.space[3] }}>
           <FineNum label={STRINGS.style.captionFontSize} value={captionOverrides?.fontSize} min={8} onChange={(v) => setCap({ fontSize: v })} />
           <FineNum label={STRINGS.style.captionFontWeight} value={captionOverrides?.fontWeight} min={100} max={900} step={100} onChange={(v) => setCap({ fontWeight: v })} />
           <FineNum label={STRINGS.style.captionLineHeight} value={captionOverrides?.lineHeight} min={0.5} step={0.05} onChange={(v) => setCap({ lineHeight: v })} />
@@ -1206,7 +1206,7 @@ const PresetPicker: React.FC<{
         style={{
           textAlign: "left",
           background: tokens.color.paperRaised,
-          border: `${tokens.rule.hair} solid ${tokens.color.ruleSoft}`,
+          border: `${tokens.rule.body} solid ${tokens.color.ink}`,
           borderRadius: 0,
           padding: tokens.space[3],
           cursor: "pointer",
@@ -1219,10 +1219,10 @@ const PresetPicker: React.FC<{
         }}
         onMouseLeave={(e) => {
           e.currentTarget.style.background = tokens.color.paperRaised;
-          e.currentTarget.style.borderColor = tokens.color.ruleSoft;
+          e.currentTarget.style.borderColor = tokens.color.ink;
         }}
       >
-        <div style={{ fontFamily: tokens.font.display, fontSize: tokens.text.base, fontWeight: 700, marginBottom: 2 }}>{p.label}</div>
+        <div style={{ fontFamily: tokens.font.display, fontSize: tokens.text.md, fontWeight: 700, marginBottom: 2 }}>{p.label}</div>
         <div style={{ fontSize: tokens.text.xs, color: tokens.color.inkMute, lineHeight: 1.4 }}>{p.desc}</div>
       </button>
     ))}
