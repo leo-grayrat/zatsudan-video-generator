@@ -919,6 +919,30 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
     });
   };
 
+  const highlightOverrides = config.style.highlightOverrides;
+  const setHighlight = (patch: Partial<NonNullable<EpisodeConfig["style"]["highlightOverrides"]>>) => {
+    const merged: NonNullable<EpisodeConfig["style"]["highlightOverrides"]> = { ...highlightOverrides, ...patch };
+    (Object.keys(merged) as (keyof NonNullable<EpisodeConfig["style"]["highlightOverrides"]>)[]).forEach((k) => {
+      if (merged[k] === undefined) delete merged[k];
+    });
+    onChange({
+      ...config,
+      style: { ...config.style, highlightOverrides: Object.keys(merged).length > 0 ? merged : undefined },
+    });
+  };
+
+  const layoutOverrides = config.style.layoutOverrides;
+  const setLayout = (patch: Partial<NonNullable<EpisodeConfig["style"]["layoutOverrides"]>>) => {
+    const merged: NonNullable<EpisodeConfig["style"]["layoutOverrides"]> = { ...layoutOverrides, ...patch };
+    (Object.keys(merged) as (keyof NonNullable<EpisodeConfig["style"]["layoutOverrides"]>)[]).forEach((k) => {
+      if (merged[k] === undefined) delete merged[k];
+    });
+    onChange({
+      ...config,
+      style: { ...config.style, layoutOverrides: Object.keys(merged).length > 0 ? merged : undefined },
+    });
+  };
+
   return (
     <div>
       <SectionHead number="V." title={STRINGS.style.title} lede="头像怎么排、字幕怎么压、波形放哪，一处可调。" />
@@ -968,12 +992,43 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
           options={STRINGS.style.layout}
         />
       </Field>
+
+      <Field label={STRINGS.style.layoutFineTitle} hint={STRINGS.style.layoutFineHint}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: `${tokens.space[3]}px ${tokens.space[4]}px` }}>
+          <FineNum label={STRINGS.style.layoutSizeCap} value={layoutOverrides?.sizeCap} min={0} onChange={(v) => setLayout({ sizeCap: v })} />
+          <FineNum label={STRINGS.style.layoutSizeFactor} value={layoutOverrides?.sizeFactor} min={0.5} step={0.1} onChange={(v) => setLayout({ sizeFactor: v })} />
+          <FineNum label={STRINGS.style.layoutHostSize} value={layoutOverrides?.hostSize} min={0} onChange={(v) => setLayout({ hostSize: v })} />
+          <FineNum label={STRINGS.style.layoutGuestSize} value={layoutOverrides?.guestSize} min={0} onChange={(v) => setLayout({ guestSize: v })} />
+          <FineNum label={STRINGS.style.layoutCenterY} value={layoutOverrides?.centerYRatio} min={0} max={2} step={0.01} onChange={(v) => setLayout({ centerYRatio: v })} />
+          <FineNum label={STRINGS.style.layoutCenterX} value={layoutOverrides?.centerXRatio} min={0} max={1} step={0.01} onChange={(v) => setLayout({ centerXRatio: v })} />
+          <FineNum label={STRINGS.style.layoutHostY} value={layoutOverrides?.hostYRatio} min={0} max={2} step={0.01} onChange={(v) => setLayout({ hostYRatio: v })} />
+          <FineNum label={STRINGS.style.layoutGuestY} value={layoutOverrides?.guestYRatio} min={0} max={2} step={0.01} onChange={(v) => setLayout({ guestYRatio: v })} />
+          <FineNum label={STRINGS.style.layoutArcCenterY} value={layoutOverrides?.arcCenterY} min={0} max={3} step={0.01} onChange={(v) => setLayout({ arcCenterY: v })} />
+          <FineNum label={STRINGS.style.layoutArcRadiusX} value={layoutOverrides?.arcRadiusX} min={0} step={0.01} onChange={(v) => setLayout({ arcRadiusX: v })} />
+          <FineNum label={STRINGS.style.layoutArcRadiusY} value={layoutOverrides?.arcRadiusY} min={0} step={0.01} onChange={(v) => setLayout({ arcRadiusY: v })} />
+        </div>
+      </Field>
+
       <Field label={STRINGS.style.highlightTitle}>
         <Segmented
           value={config.style.highlight}
           onChange={(v) => update({ highlight: v as EpisodeConfig["style"]["highlight"] })}
           options={STRINGS.style.highlight}
         />
+      </Field>
+
+      <Field label={STRINGS.style.highlightFineTitle} hint={STRINGS.style.highlightFineHint}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: `${tokens.space[3]}px ${tokens.space[4]}px` }}>
+          <FineNum label={STRINGS.style.highlightInactiveScale} value={highlightOverrides?.inactiveScale} min={0} max={2} step={0.05} onChange={(v) => setHighlight({ inactiveScale: v })} />
+          <FineNum label={STRINGS.style.highlightInactiveBrightness} value={highlightOverrides?.inactiveBrightness} min={0} max={2} step={0.05} onChange={(v) => setHighlight({ inactiveBrightness: v })} />
+          <FineNum label={STRINGS.style.highlightInactiveSaturation} value={highlightOverrides?.inactiveSaturation} min={0} max={2} step={0.05} onChange={(v) => setHighlight({ inactiveSaturation: v })} />
+          <FineNum label={STRINGS.style.highlightInactiveOpacity} value={highlightOverrides?.inactiveOpacity} min={0} max={1} step={0.05} onChange={(v) => setHighlight({ inactiveOpacity: v })} />
+          <FineNum label={STRINGS.style.highlightInactiveGrayscale} value={highlightOverrides?.inactiveGrayscale} min={0} max={1} step={0.05} onChange={(v) => setHighlight({ inactiveGrayscale: v })} />
+          <FineNum label={STRINGS.style.highlightGlowBlur} value={highlightOverrides?.glowBlur} min={0} onChange={(v) => setHighlight({ glowBlur: v })} />
+          <FineNum label={STRINGS.style.highlightGlowSpread} value={highlightOverrides?.glowSpread} min={0} onChange={(v) => setHighlight({ glowSpread: v })} />
+          <FineNum label={STRINGS.style.highlightRingWidth} value={highlightOverrides?.ringWidth} min={0} onChange={(v) => setHighlight({ ringWidth: v })} />
+          <FineNum label={STRINGS.style.highlightTransition} value={highlightOverrides?.transitionSeconds} min={0} step={0.05} onChange={(v) => setHighlight({ transitionSeconds: v })} />
+        </div>
       </Field>
       <Field label={STRINGS.style.captionTitle}>
         <Segmented
