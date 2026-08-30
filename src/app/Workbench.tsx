@@ -8,6 +8,7 @@ import { Player, type PlayerRef } from "@remotion/player";
 import { Episode } from "../compositions/Episode";
 import { tokens } from "./tokens";
 import { STRINGS } from "./i18n";
+import { LAYOUT_PRESETS, HIGHLIGHT_PRESETS, CAPTION_PRESETS, type LayoutPreset, type HighlightPreset, type CaptionPreset } from "./presets";
 import { Button, Field, ColorInput, NumberField, Select, EmptyState, SectionHead, Rule, Confirm, BoolField } from "./ui";
 import { DEFAULT_CONFIG, loadPresets, savePresets, type PresetMap } from "./state";
 import { loadExample } from "./exampleLoader";
@@ -919,7 +920,7 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
     setCustomPresets(next);
     savePresets(next);
   };
-  const update = (patch: Partial<EpisodeConfig["style"]>) => onChange({ ...config, style: { ...config.style, ...patch } });
+
   const updateBg = (patch: Partial<EpisodeConfig["style"]["background"]>) =>
     onChange({ ...config, style: { ...config.style, background: { ...config.style.background, ...patch } } });
   const updateWave = (patch: Partial<EpisodeConfig["style"]["waveform"]>) =>
@@ -959,6 +960,16 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
       ...config,
       style: { ...config.style, layoutOverrides: Object.keys(merged).length > 0 ? merged : undefined },
     });
+  };
+
+  const applyLayoutPreset = (p: LayoutPreset) => {
+    onChange({ ...config, style: { ...config.style, layout: p.layout, layoutOverrides: p.overrides } });
+  };
+  const applyHighlightPreset = (p: HighlightPreset) => {
+    onChange({ ...config, style: { ...config.style, highlight: p.highlight, highlightOverrides: p.overrides } });
+  };
+  const applyCaptionPreset = (p: CaptionPreset) => {
+    onChange({ ...config, style: { ...config.style, caption: p.caption, captionOverrides: p.overrides } });
   };
 
   return (
@@ -1058,10 +1069,12 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
       </div>
 
       <Field label={STRINGS.style.layoutTitle}>
-        <Segmented
-          value={config.style.layout}
-          onChange={(v) => update({ layout: v as EpisodeConfig["style"]["layout"] })}
-          options={STRINGS.style.layout}
+        <PresetPicker
+          presets={LAYOUT_PRESETS}
+          onSelect={(id) => {
+            const p = LAYOUT_PRESETS.find((x) => x.id === id);
+            if (p) applyLayoutPreset(p);
+          }}
         />
       </Field>
 
@@ -1082,10 +1095,12 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
       </Field>
 
       <Field label={STRINGS.style.highlightTitle}>
-        <Segmented
-          value={config.style.highlight}
-          onChange={(v) => update({ highlight: v as EpisodeConfig["style"]["highlight"] })}
-          options={STRINGS.style.highlight}
+        <PresetPicker
+          presets={HIGHLIGHT_PRESETS}
+          onSelect={(id) => {
+            const p = HIGHLIGHT_PRESETS.find((x) => x.id === id);
+            if (p) applyHighlightPreset(p);
+          }}
         />
       </Field>
 
@@ -1103,10 +1118,12 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
         </div>
       </Field>
       <Field label={STRINGS.style.captionTitle}>
-        <Segmented
-          value={config.style.caption}
-          onChange={(v) => update({ caption: v as EpisodeConfig["style"]["caption"] })}
-          options={STRINGS.style.caption}
+        <PresetPicker
+          presets={CAPTION_PRESETS}
+          onSelect={(id) => {
+            const p = CAPTION_PRESETS.find((x) => x.id === id);
+            if (p) applyCaptionPreset(p);
+          }}
         />
       </Field>
 
@@ -1176,6 +1193,41 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
     </div>
   );
 };
+
+const PresetPicker: React.FC<{
+  presets: { id: string; label: string; desc: string }[];
+  onSelect: (id: string) => void;
+}> = ({ presets, onSelect }) => (
+  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: tokens.space[2] }}>
+    {presets.map((p) => (
+      <button
+        key={p.id}
+        onClick={() => onSelect(p.id)}
+        style={{
+          textAlign: "left",
+          background: tokens.color.paperRaised,
+          border: `${tokens.rule.hair} solid ${tokens.color.ruleSoft}`,
+          borderRadius: 0,
+          padding: tokens.space[3],
+          cursor: "pointer",
+          fontFamily: tokens.font.body,
+          transition: "background .12s, border-color .12s",
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.background = tokens.color.paperSunken;
+          e.currentTarget.style.borderColor = tokens.color.accent;
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.background = tokens.color.paperRaised;
+          e.currentTarget.style.borderColor = tokens.color.ruleSoft;
+        }}
+      >
+        <div style={{ fontFamily: tokens.font.display, fontSize: tokens.text.base, fontWeight: 700, marginBottom: 2 }}>{p.label}</div>
+        <div style={{ fontSize: tokens.text.xs, color: tokens.color.inkMute, lineHeight: 1.4 }}>{p.desc}</div>
+      </button>
+    ))}
+  </div>
+);
 
 const Segmented: React.FC<{ value: string; onChange: (v: string) => void; options: readonly { value: string; label: string; desc?: string }[] }> = ({ value, onChange, options }) => (
   <div style={{ display: "grid", gridTemplateColumns: `repeat(${options.length}, 1fr)`, gap: 0, border: `${tokens.rule.body} solid ${tokens.color.ink}` }}>
