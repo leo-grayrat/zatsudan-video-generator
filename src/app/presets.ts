@@ -5,6 +5,8 @@ import type {
   LayoutOverrides,
   HighlightOverrides,
   CaptionOverrides,
+  BackgroundConfig,
+  WaveformConfig,
 } from "../types";
 
 export interface LayoutPreset {
@@ -70,4 +72,42 @@ export const CAPTION_PRESETS: CaptionPreset[] = [
   { id: "gal-std", label: "Galgame·标准", desc: "左侧姓名框+右侧台词", caption: "galgame" },
   { id: "gal-wide", label: "Galgame·宽底栏", desc: "更高的底栏与姓名框", caption: "galgame", overrides: { boxHeight: 300, nameBoxWidth: 340, fontSize: 44 } },
   { id: "gal-compact", label: "Galgame·紧凑", desc: "小巧底栏、贴近下缘", caption: "galgame", overrides: { boxHeight: 160, nameBoxWidth: 200, fontSize: 32, bottom: 24 } },
+];
+
+export interface BackgroundPreset {
+  id: string;
+  label: string;
+  desc: string;
+  background: BackgroundConfig;
+}
+
+export interface WaveformPreset {
+  id: string;
+  label: string;
+  desc: string;
+  waveform: WaveformConfig;
+}
+
+export const BACKGROUND_PRESETS: BackgroundPreset[] = [
+  { id: "bg-black", label: "纯黑", desc: "高对比黑底", background: { type: "solid", color: "#000000" } },
+  { id: "bg-paper", label: "纸张米白", desc: "暖米白底", background: { type: "solid", color: "#f6f4ee" } },
+  { id: "bg-ink", label: "暖墨黑", desc: "近黑暖墨色", background: { type: "solid", color: "#1a1815" } },
+  { id: "bg-image", label: "静态图", desc: "自选背景图", background: { type: "image", image: "", blur: 0, dim: 0.4 } },
+  { id: "bg-warm", label: "暖橙渐变", desc: "暖橙到棕", background: { type: "gradient", colorFrom: "#3a1f1a", colorTo: "#5a2c1a", angle: 180 } },
+  { id: "bg-fresh", label: "青蓝渐变", desc: "青到蓝", background: { type: "gradient", colorFrom: "#0a2a3a", colorTo: "#1a4a5a", angle: 200 } },
+  { id: "bg-violet", label: "暗紫渐变", desc: "深蓝到紫", background: { type: "gradient", colorFrom: "#1a1d24", colorTo: "#2a2233", angle: 180 } },
+  { id: "bg-ember", label: "红黑余烬", desc: "暗红到黑", background: { type: "gradient", colorFrom: "#2a0a0a", colorTo: "#000000", angle: 180 } },
+  { id: "bg-sunset", label: "暮色橙", desc: "橙红到暗紫", background: { type: "gradient", colorFrom: "#5a2c1a", colorTo: "#2a1433", angle: 210 } },
+  { id: "bg-coolgray", label: "冷灰渐变", desc: "灰蓝到深灰", background: { type: "gradient", colorFrom: "#2a3038", colorTo: "#12151a", angle: 180 } },
+  { id: "bg-noise-dark", label: "深色噪点", desc: "颗粒感黑底", background: { type: "noise", color: "#1a1815", noiseScale: 40 } },
+  { id: "bg-noise-light", label: "浅色噪点", desc: "颗粒感米白", background: { type: "noise", color: "#f0ece0", noiseScale: 30 } },
+];
+
+export const WAVEFORM_PRESETS: WaveformPreset[] = [
+  { id: "wf-off", label: "关闭", desc: "不显示波形", waveform: { enabled: false, position: "off", height: 50, color: "#ffffff" } },
+  { id: "wf-avatar-white", label: "头像下方·白", desc: "白色波形", waveform: { enabled: true, position: "underAvatar", height: 60, color: "#ffffff" } },
+  { id: "wf-caption-white", label: "字幕上方·白", desc: "白色波形", waveform: { enabled: true, position: "aboveCaption", height: 60, color: "#ffffff" } },
+  { id: "wf-avatar-warm", label: "头像下方·暖橙", desc: "暖橙波形", waveform: { enabled: true, position: "underAvatar", height: 80, color: "#ffb380" } },
+  { id: "wf-caption-teal", label: "字幕上方·青", desc: "青色波形", waveform: { enabled: true, position: "aboveCaption", height: 50, color: "#7fe3dc" } },
+  { id: "wf-avatar-green", label: "头像下方·绿", desc: "绿色波形", waveform: { enabled: true, position: "underAvatar", height: 40, color: "#3ecf8e" } },
 ];

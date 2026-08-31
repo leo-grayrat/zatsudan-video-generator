@@ -8,8 +8,8 @@ import { Player, type PlayerRef } from "@remotion/player";
 import { Episode } from "../compositions/Episode";
 import { tokens } from "./tokens";
 import { STRINGS } from "./i18n";
-import { LAYOUT_PRESETS, HIGHLIGHT_PRESETS, CAPTION_PRESETS, type LayoutPreset, type HighlightPreset, type CaptionPreset } from "./presets";
-import { Button, Field, ColorInput, NumberField, Select, EmptyState, SectionHead, Rule, Confirm, BoolField } from "./ui";
+import { LAYOUT_PRESETS, HIGHLIGHT_PRESETS, CAPTION_PRESETS, BACKGROUND_PRESETS, WAVEFORM_PRESETS, type LayoutPreset, type HighlightPreset, type CaptionPreset, type BackgroundPreset, type WaveformPreset } from "./presets";
+import { Button, Field, ColorInput, NumberField, Select, EmptyState, SectionHead, Rule, Confirm } from "./ui";
 import { DEFAULT_CONFIG, loadPresets, savePresets, type PresetMap } from "./state";
 import { loadExample } from "./exampleLoader";
 import { importSubtitleFile } from "./subtitleImport";
@@ -971,6 +971,12 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
   const applyCaptionPreset = (p: CaptionPreset) => {
     onChange({ ...config, style: { ...config.style, caption: p.caption, captionOverrides: p.overrides } });
   };
+  const applyBackgroundPreset = (p: BackgroundPreset) => {
+    onChange({ ...config, style: { ...config.style, background: p.background } });
+  };
+  const applyWaveformPreset = (p: WaveformPreset) => {
+    onChange({ ...config, style: { ...config.style, waveform: p.waveform } });
+  };
 
   return (
     <div>
@@ -1149,10 +1155,12 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
       </Field>
 
       <Field label={STRINGS.style.backgroundTitle}>
-        <Segmented
-          value={config.style.background.type}
-          onChange={(v) => updateBg({ type: v as EpisodeConfig["style"]["background"]["type"] })}
-          options={STRINGS.style.backgroundTypes}
+        <PresetPicker
+          presets={BACKGROUND_PRESETS}
+          onSelect={(id) => {
+            const p = BACKGROUND_PRESETS.find((x) => x.id === id);
+            if (p) applyBackgroundPreset(p);
+          }}
         />
         <div style={{ marginTop: tokens.space[3] }}>
           {config.style.background.type === "solid" && (
@@ -1181,11 +1189,14 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
       </Field>
 
       <Field label={STRINGS.style.waveformTitle}>
-        <BoolField label={STRINGS.style.waveformEnabled} value={config.style.waveform.enabled} onChange={(v) => updateWave({ enabled: v })} />
+        <PresetPicker
+          presets={WAVEFORM_PRESETS}
+          onSelect={(id) => {
+            const p = WAVEFORM_PRESETS.find((x) => x.id === id);
+            if (p) applyWaveformPreset(p);
+          }}
+        />
         <div style={{ marginTop: tokens.space[3] }}>
-          <Field label={STRINGS.style.waveformPosition}>
-            <Segmented value={config.style.waveform.position} onChange={(v) => updateWave({ position: v as EpisodeConfig["style"]["waveform"]["position"] })} options={STRINGS.style.waveformPositions} />
-          </Field>
           <Field label={STRINGS.style.waveformHeight}><input type="number" min={0} max={200} value={config.style.waveform.height} onChange={(e) => updateWave({ height: +e.target.value })} style={inputBaseStyle()} /></Field>
           <Field label={STRINGS.style.waveformColor}><ColorInput value={config.style.waveform.color} onChange={(v) => updateWave({ color: v })} /></Field>
         </div>
@@ -1229,33 +1240,6 @@ const PresetPicker: React.FC<{
   </div>
 );
 
-const Segmented: React.FC<{ value: string; onChange: (v: string) => void; options: readonly { value: string; label: string; desc?: string }[] }> = ({ value, onChange, options }) => (
-  <div style={{ display: "grid", gridTemplateColumns: `repeat(${options.length}, 1fr)`, gap: 0, border: `${tokens.rule.body} solid ${tokens.color.ink}` }}>
-    {options.map((o, i) => {
-      const active = o.value === value;
-      return (
-        <button
-          key={o.value}
-          onClick={() => onChange(o.value)}
-          style={{
-            background: active ? tokens.color.ink : "transparent",
-            color: active ? tokens.color.paper : tokens.color.ink,
-            border: "none",
-            borderRight: i < options.length - 1 ? `${tokens.rule.body} solid ${tokens.color.ink}` : "none",
-            padding: `${tokens.space[2]} ${tokens.space[2]}`,
-            cursor: "pointer",
-            textAlign: "left",
-            fontFamily: tokens.font.body,
-            transition: "background .12s",
-          }}
-        >
-          <div style={{ fontFamily: tokens.font.display, fontSize: tokens.text.base, fontWeight: active ? 700 : 500 }}>{o.label}</div>
-          {o.desc && <div style={{ fontSize: tokens.text.xs, opacity: 0.8, marginTop: 2 }}>{o.desc}</div>}
-        </button>
-      );
-    })}
-  </div>
-);
 
 const eyebrowStyle = (): React.CSSProperties => ({
   margin: `0 0 ${tokens.space[3]}`,
