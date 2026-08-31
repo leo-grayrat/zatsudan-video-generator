@@ -176,23 +176,8 @@ export const STRINGS = {
       { id: "lofi", label: "低保真噪点", desc: "动态噪点背景 + 颗粒感；适合闲聊播客。" },
     ],
     layoutTitle: "头像排法",
-    layout: [
-      { value: "horizontal", label: "水平", desc: "几个头像一字排开" },
-      { value: "vertical", label: "垂直", desc: "头像上下排列" },
-      { value: "hostWithGuests", label: "主C+副", desc: "一位主咖居中，多位嘉宾在下方" },
-      { value: "arc", label: "弧形", desc: "头像按圆弧排开" },
-    ],
     highlightTitle: "当前说话人",
-    highlight: [
-      { value: "scaleBrightness", label: "缩放提亮", desc: "说话人放大，其他人变暗" },
-      { value: "glowDimOthers", label: "发光调暗", desc: "说话人有彩色光环" },
-    ],
     captionTitle: "字幕样式",
-    caption: [
-      { value: "bar", label: "底栏彩色条", desc: "经典电台字幕" },
-      { value: "named", label: "姓名+台词", desc: "上姓名下台词" },
-      { value: "galgame", label: "Galgame 式", desc: "左侧姓名框+右侧台词" },
-    ],
     backgroundTitle: "背景",
     backgroundTypes: [
       { value: "solid", label: "纯色" },
