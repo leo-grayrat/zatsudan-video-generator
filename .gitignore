@@ -10,3 +10,4 @@ public/waveforms/
 .kilo/
 .hallmark/preflight.json
 .hallmark/diagnostics/
+.arts/
