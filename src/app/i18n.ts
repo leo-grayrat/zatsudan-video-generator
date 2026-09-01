@@ -121,6 +121,7 @@ export const STRINGS = {
     title: "节目标题",
     episodeNo: "期号",
     date: "日期",
+    frame: "画幅",
     fps: "帧率",
     width: "宽度",
     height: "高度",

@@ -4,7 +4,7 @@
 
 import React, { useEffect, useState } from "react";
 import { tokens } from "./tokens";
-import { FONT_PRESETS, COLOR_PRESETS } from "./presets";
+import { FONT_PRESETS, COLOR_PRESETS, FRAME_PRESETS } from "./presets";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
@@ -297,6 +297,39 @@ export const FontInput: React.FC<{ value: string; onChange: (v: string) => void 
         />
       )}
     </div>
+  );
+};
+
+export const FrameInput: React.FC<{ width: number; height: number; onChange: (w: number, h: number) => void }> = ({ width, height, onChange }) => {
+  const matched = FRAME_PRESETS.find((f) => f.width === width && f.height === height);
+  const value = matched ? matched.id : "__frame_custom__";
+  return (
+    <select
+      value={value}
+      onChange={(e) => {
+        const f = FRAME_PRESETS.find((p) => p.id === e.target.value);
+        if (f) onChange(f.width, f.height);
+      }}
+      style={{
+        ...inputBase,
+        appearance: "none",
+        backgroundImage: "url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%231a1815' d='M6 8L0 0h12z'/%3E%3C/svg%3E\")",
+        backgroundRepeat: "no-repeat",
+        backgroundPosition: "right 4px center",
+        backgroundSize: "10px",
+        paddingRight: 20,
+        cursor: "pointer",
+      }}
+    >
+      {FRAME_PRESETS.map((f) => (
+        <option key={f.id} value={f.id}>
+          {f.label}
+        </option>
+      ))}
+      <option value="__frame_custom__" disabled>
+        自定义尺寸…
+      </option>
+    </select>
   );
 };
 

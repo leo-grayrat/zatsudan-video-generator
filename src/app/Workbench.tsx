@@ -9,7 +9,7 @@ import { Episode } from "../compositions/Episode";
 import { tokens } from "./tokens";
 import { STRINGS } from "./i18n";
 import { LAYOUT_PRESETS, HIGHLIGHT_PRESETS, CAPTION_PRESETS, BACKGROUND_PRESETS, WAVEFORM_PRESETS, COLOR_PRESETS, type LayoutPreset, type HighlightPreset, type CaptionPreset, type BackgroundPreset, type WaveformPreset } from "./presets";
-import { Button, Field, ColorInput, NumberField, Select, EmptyState, SectionHead, Rule, Confirm, FontInput } from "./ui";
+import { Button, Field, ColorInput, NumberField, Select, EmptyState, SectionHead, Rule, Confirm, FontInput, FrameInput } from "./ui";
 import { DEFAULT_CONFIG, loadPresets, savePresets, type PresetMap } from "./state";
 import { loadExample } from "./exampleLoader";
 import { importSubtitleFile } from "./subtitleImport";
@@ -658,6 +658,9 @@ const MetaEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig)
         <input type="text" value={config.meta.date} onChange={(e) => onChange({ ...config, meta: { ...config.meta, date: e.target.value } })} placeholder="2026-08-27" style={inputBaseStyle()} />
       </Field>
     </div>
+    <Field label={STRINGS.meta.frame}>
+      <FrameInput width={config.meta.width} height={config.meta.height} onChange={(w, h) => onChange({ ...config, meta: { ...config.meta, width: w, height: h } })} />
+    </Field>
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: tokens.space[3] }}>
       <Field label={STRINGS.meta.fps}>
         <Select

@@ -149,3 +149,19 @@ export const COLOR_PRESETS: ColorPreset[] = [
   { id: "sky", label: "天蓝", value: "#4a7fb5" },
   { id: "rose", label: "玫粉", value: "#c2527a" },
 ];
+
+export interface FramePreset {
+  id: string;
+  label: string;
+  width: number;
+  height: number;
+}
+
+export const FRAME_PRESETS: FramePreset[] = [
+  { id: "hd-16x9", label: "横屏 1080p · 16:9", width: 1920, height: 1080 },
+  { id: "hd-9x16", label: "竖屏 1080p · 9:16", width: 1080, height: 1920 },
+  { id: "square", label: "方形 · 1:1", width: 1080, height: 1080 },
+  { id: "hd-4x3", label: "经典 · 4:3", width: 1440, height: 1080 },
+  { id: "hd-720", label: "横屏 720p · 16:9", width: 1280, height: 720 },
+  { id: "uhd", label: "横屏 4K · 16:9", width: 3840, height: 2160 },
+];

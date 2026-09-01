@@ -4,7 +4,7 @@
 import React, { useState } from "react";
 import { tokens } from "./tokens";
 import { STRINGS } from "./i18n";
-import { Button, Field, ColorInput, NumberField, Select, EmptyState, FontInput } from "./ui";
+import { Button, Field, ColorInput, NumberField, Select, EmptyState, FontInput, FrameInput } from "./ui";
 import { COLOR_PRESETS } from "./presets";
 import type { EpisodeConfig, Speaker, Track, Cue } from "../types";
 import { loadExample } from "./exampleLoader";
@@ -285,6 +285,9 @@ const Step0Meta: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig) 
           <input type="text" value={config.meta.date} onChange={(e) => onChange({ ...config, meta: { ...config.meta, date: e.target.value } })} placeholder="2026-08-27" style={inputStyle} />
         </Field>
       </div>
+      <Field label={STRINGS.meta.frame}>
+        <FrameInput width={config.meta.width} height={config.meta.height} onChange={(w, h) => onChange({ ...config, meta: { ...config.meta, width: w, height: h } })} />
+      </Field>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: tokens.space[4] }}>
         <Field label={STRINGS.meta.fps}>
           <Select label="" value={String(config.meta.fps)} onChange={(v) => onChange({ ...config, meta: { ...config.meta, fps: +v } })} options={[
