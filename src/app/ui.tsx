@@ -4,7 +4,7 @@
 
 import React, { useEffect, useState } from "react";
 import { tokens } from "./tokens";
-import { FONT_PRESETS } from "./presets";
+import { FONT_PRESETS, COLOR_PRESETS } from "./presets";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
@@ -349,38 +349,59 @@ export const ColorInput: React.FC<{ value: string; onChange: (v: string) => void
   useEffect(() => setText(value), [value]);
   const valid = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(text);
   return (
-    <div style={{ display: "flex", gap: tokens.space[3], alignItems: "center" }}>
-      <input
-        type="color"
-        value={/^#[0-9a-fA-F]{6}$/.test(text) ? text : "#000000"}
-        onChange={(e) => onChange(e.target.value)}
-        style={{
-          width: 40,
-          height: 32,
-          border: `${tokens.rule.body} solid ${tokens.color.ink}`,
-          borderRadius: tokens.radius.none,
-          padding: 0,
-          cursor: "pointer",
-          background: "transparent",
-        }}
-      />
-      <input
-        type="text"
-        value={text}
-        onChange={(e) => {
-          setText(e.target.value);
-          if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(e.target.value)) {
-            onChange(e.target.value);
-          }
-        }}
-        style={{
-          ...inputBase,
-          flex: 1,
-          fontFamily: tokens.font.mono,
-          fontSize: tokens.text.sm,
-          color: valid ? tokens.color.ink : tokens.color.statusError,
-        }}
-      />
+    <div>
+      <div style={{ display: "flex", gap: tokens.space[3], alignItems: "center" }}>
+        <input
+          type="color"
+          value={/^#[0-9a-fA-F]{6}$/.test(text) ? text : "#000000"}
+          onChange={(e) => onChange(e.target.value)}
+          style={{
+            width: 40,
+            height: 32,
+            border: `${tokens.rule.body} solid ${tokens.color.ink}`,
+            borderRadius: tokens.radius.none,
+            padding: 0,
+            cursor: "pointer",
+            background: "transparent",
+          }}
+        />
+        <input
+          type="text"
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(e.target.value)) {
+              onChange(e.target.value);
+            }
+          }}
+          style={{
+            ...inputBase,
+            flex: 1,
+            fontFamily: tokens.font.mono,
+            fontSize: tokens.text.sm,
+            color: valid ? tokens.color.ink : tokens.color.statusError,
+          }}
+        />
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: tokens.space[2] }}>
+        {COLOR_PRESETS.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            title={c.label}
+            onClick={() => onChange(c.value)}
+            style={{
+              width: 20,
+              height: 20,
+              background: c.value,
+              border: (value ?? "").toLowerCase() === c.value ? `${tokens.rule.body} solid ${tokens.color.ink}` : `${tokens.rule.hair} solid ${tokens.color.ruleSoft}`,
+              borderRadius: tokens.radius.none,
+              padding: 0,
+              cursor: "pointer",
+            }}
+          />
+        ))}
+      </div>
     </div>
   );
 };

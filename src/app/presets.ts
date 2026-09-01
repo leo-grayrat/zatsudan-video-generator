@@ -128,3 +128,24 @@ export const FONT_PRESETS: FontPreset[] = [
   { id: "kaiti", label: "楷体 · Kaiti SC", value: '"Kaiti SC", "STKaiti", "KaiTi", serif' },
   { id: "jetbrains-mono", label: "等宽 · JetBrains Mono", value: '"JetBrains Mono", "SF Mono", Menlo, monospace' },
 ];
+
+export interface ColorPreset {
+  id: string;
+  label: string;
+  value: string;
+}
+
+export const COLOR_PRESETS: ColorPreset[] = [
+  { id: "warm-red", label: "暖红", value: "#b3351a" },
+  { id: "forest", label: "森林绿", value: "#3d6b3c" },
+  { id: "ochre", label: "赭黄", value: "#a6711a" },
+  { id: "ink", label: "暖黑", value: "#1a1815" },
+  { id: "violet", label: "紫藤", value: "#5a3d6b" },
+  { id: "teal", label: "青蓝", value: "#1a4a5a" },
+  { id: "coral", label: "珊瑚橙", value: "#d96b4a" },
+  { id: "amber", label: "琥珀金", value: "#d9a441" },
+  { id: "olive", label: "橄榄绿", value: "#7a8c3c" },
+  { id: "mint", label: "薄荷青", value: "#3d8c7a" },
+  { id: "sky", label: "天蓝", value: "#4a7fb5" },
+  { id: "rose", label: "玫粉", value: "#c2527a" },
+];

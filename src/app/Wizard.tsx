@@ -5,6 +5,7 @@ import React, { useState } from "react";
 import { tokens } from "./tokens";
 import { STRINGS } from "./i18n";
 import { Button, Field, ColorInput, NumberField, Select, EmptyState, FontInput } from "./ui";
+import { COLOR_PRESETS } from "./presets";
 import type { EpisodeConfig, Speaker, Track, Cue } from "../types";
 import { loadExample } from "./exampleLoader";
 import { importSubtitleFile } from "./subtitleImport";
@@ -341,8 +342,8 @@ const Step0Meta: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig) 
 const Step1Speakers: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig) => void }> = ({ config, onChange }) => {
   const add = () => {
     const idx = config.speakers.length + 1;
-    const palette = ["#b3351a", "#3d6b3c", "#a6711a", "#1a1815", "#5a3d6b", "#1a4a5a"];
-    onChange({ ...config, speakers: [...config.speakers, { id: `speaker${idx}`, name: `说话人 ${idx}`, color: palette[(idx - 1) % palette.length]!, avatar: "" }] });
+    const color = COLOR_PRESETS[(idx - 1) % COLOR_PRESETS.length]!.value;
+    onChange({ ...config, speakers: [...config.speakers, { id: `speaker${idx}`, name: `说话人 ${idx}`, color, avatar: "" }] });
   };
   const update = (i: number, patch: Partial<Speaker>) => onChange({ ...config, speakers: config.speakers.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
   const remove = (i: number) => onChange({ ...config, speakers: config.speakers.filter((_, j) => j !== i) });

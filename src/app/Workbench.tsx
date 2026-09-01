@@ -8,7 +8,7 @@ import { Player, type PlayerRef } from "@remotion/player";
 import { Episode } from "../compositions/Episode";
 import { tokens } from "./tokens";
 import { STRINGS } from "./i18n";
-import { LAYOUT_PRESETS, HIGHLIGHT_PRESETS, CAPTION_PRESETS, BACKGROUND_PRESETS, WAVEFORM_PRESETS, type LayoutPreset, type HighlightPreset, type CaptionPreset, type BackgroundPreset, type WaveformPreset } from "./presets";
+import { LAYOUT_PRESETS, HIGHLIGHT_PRESETS, CAPTION_PRESETS, BACKGROUND_PRESETS, WAVEFORM_PRESETS, COLOR_PRESETS, type LayoutPreset, type HighlightPreset, type CaptionPreset, type BackgroundPreset, type WaveformPreset } from "./presets";
 import { Button, Field, ColorInput, NumberField, Select, EmptyState, SectionHead, Rule, Confirm, FontInput } from "./ui";
 import { DEFAULT_CONFIG, loadPresets, savePresets, type PresetMap } from "./state";
 import { loadExample } from "./exampleLoader";
@@ -753,8 +753,8 @@ const FineStr: React.FC<{ label: string; value: string | undefined; onChange: (v
 const SpeakersEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig) => void }> = ({ config, onChange }) => {
   const add = () => {
     const idx = config.speakers.length + 1;
-    const palette = ["#b3351a", "#3d6b3c", "#a6711a", "#1a1815", "#5a3d6b", "#1a4a5a"];
-    onChange({ ...config, speakers: [...config.speakers, { id: `speaker${idx}`, name: `说话人 ${idx}`, color: palette[(idx - 1) % palette.length]!, avatar: "" }] });
+    const color = COLOR_PRESETS[(idx - 1) % COLOR_PRESETS.length]!.value;
+    onChange({ ...config, speakers: [...config.speakers, { id: `speaker${idx}`, name: `说话人 ${idx}`, color, avatar: "" }] });
   };
   const update = (i: number, patch: Partial<typeof config.speakers[number]>) =>
     onChange({ ...config, speakers: config.speakers.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
