@@ -8,6 +8,6 @@ public/waveforms/
 *.log
 .DS_Store
 .kilo/
-.hallmark/preflight.json
-.hallmark/diagnostics/
+.hallmark/
 .arts/
+.codeartsdoer/
