@@ -111,3 +111,20 @@ export const WAVEFORM_PRESETS: WaveformPreset[] = [
   { id: "wf-caption-teal", label: "字幕上方·青", desc: "青色波形", waveform: { enabled: true, position: "aboveCaption", height: 50, color: "#7fe3dc" } },
   { id: "wf-avatar-green", label: "头像下方·绿", desc: "绿色波形", waveform: { enabled: true, position: "underAvatar", height: 40, color: "#3ecf8e" } },
 ];
+
+export interface FontPreset {
+  id: string;
+  label: string;
+  value: string;
+}
+
+export const FONT_PRESETS: FontPreset[] = [
+  { id: "noto-sans", label: "思源黑体 · Noto Sans CJK", value: '"Noto Sans CJK SC", "Source Han Sans SC", sans-serif' },
+  { id: "source-han-sans", label: "思源黑体 · Source Han Sans", value: '"Source Han Sans SC", "Noto Sans CJK SC", sans-serif' },
+  { id: "pingfang", label: "苹方 · PingFang SC", value: '"PingFang SC", "Noto Sans CJK SC", sans-serif' },
+  { id: "yahei", label: "微软雅黑 · Microsoft YaHei", value: '"Microsoft YaHei", "PingFang SC", sans-serif' },
+  { id: "source-han-serif", label: "思源宋体 · Source Han Serif", value: '"Source Han Serif SC", "Noto Serif CJK SC", serif' },
+  { id: "songti", label: "宋体 · Songti SC", value: '"Songti SC", "SimSun", serif' },
+  { id: "kaiti", label: "楷体 · Kaiti SC", value: '"Kaiti SC", "STKaiti", "KaiTi", serif' },
+  { id: "jetbrains-mono", label: "等宽 · JetBrains Mono", value: '"JetBrains Mono", "SF Mono", Menlo, monospace' },
+];

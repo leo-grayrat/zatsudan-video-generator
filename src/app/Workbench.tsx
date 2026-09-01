@@ -9,7 +9,7 @@ import { Episode } from "../compositions/Episode";
 import { tokens } from "./tokens";
 import { STRINGS } from "./i18n";
 import { LAYOUT_PRESETS, HIGHLIGHT_PRESETS, CAPTION_PRESETS, BACKGROUND_PRESETS, WAVEFORM_PRESETS, type LayoutPreset, type HighlightPreset, type CaptionPreset, type BackgroundPreset, type WaveformPreset } from "./presets";
-import { Button, Field, ColorInput, NumberField, Select, EmptyState, SectionHead, Rule, Confirm } from "./ui";
+import { Button, Field, ColorInput, NumberField, Select, EmptyState, SectionHead, Rule, Confirm, FontInput } from "./ui";
 import { DEFAULT_CONFIG, loadPresets, savePresets, type PresetMap } from "./state";
 import { loadExample } from "./exampleLoader";
 import { importSubtitleFile } from "./subtitleImport";
@@ -781,7 +781,7 @@ const SpeakersEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeCon
                 <input type="text" value={s.id} onChange={(e) => update(i, { id: e.target.value.replace(/\s/g, "_") })} style={{ ...inputBaseStyle(), fontFamily: tokens.font.mono }} />
               </Field>
               <Field label={STRINGS.speakers.fontFamily}>
-                <input type="text" value={s.fontFamily ?? ""} onChange={(e) => update(i, { fontFamily: e.target.value })} placeholder="PingFang SC" style={inputBaseStyle()} />
+                <FontInput value={s.fontFamily ?? ""} onChange={(v) => update(i, { fontFamily: v || undefined })} />
               </Field>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: tokens.space[3] }}>

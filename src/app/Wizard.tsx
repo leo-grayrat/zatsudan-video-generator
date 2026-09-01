@@ -4,7 +4,7 @@
 import React, { useState } from "react";
 import { tokens } from "./tokens";
 import { STRINGS } from "./i18n";
-import { Button, Field, ColorInput, NumberField, Select, EmptyState } from "./ui";
+import { Button, Field, ColorInput, NumberField, Select, EmptyState, FontInput } from "./ui";
 import type { EpisodeConfig, Speaker, Track, Cue } from "../types";
 import { loadExample } from "./exampleLoader";
 import { importSubtitleFile } from "./subtitleImport";
@@ -377,7 +377,7 @@ const Step1Speakers: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConf
               <ColorInput value={s.glowColor ?? ""} onChange={(v) => update(i, { glowColor: v })} />
             </Field>
             <Field label={STRINGS.speakers.fontFamily} hint="用系统已安装的字体">
-              <input type="text" value={s.fontFamily ?? ""} onChange={(e) => update(i, { fontFamily: e.target.value })} placeholder="PingFang SC" style={inputStyle} />
+              <FontInput value={s.fontFamily ?? ""} onChange={(v) => update(i, { fontFamily: v || undefined })} />
             </Field>
           </div>
         ))}

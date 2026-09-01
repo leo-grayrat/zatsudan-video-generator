@@ -4,6 +4,7 @@
 
 import React, { useEffect, useState } from "react";
 import { tokens } from "./tokens";
+import { FONT_PRESETS } from "./presets";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
@@ -245,6 +246,59 @@ export const Select: React.FC<{
     </select>
   </Field>
 );
+
+const FONT_CUSTOM = "__font_custom__";
+
+export const FontInput: React.FC<{ value: string; onChange: (v: string) => void }> = ({ value, onChange }) => {
+  const [editing, setEditing] = useState(false);
+  const matched = FONT_PRESETS.find((f) => f.value === value);
+  const isCustom = value != null && value !== "" && !matched;
+  const inCustom = editing || isCustom;
+  const selectValue = inCustom ? FONT_CUSTOM : matched ? matched.value : "";
+  return (
+    <div>
+      <select
+        value={selectValue}
+        onChange={(e) => {
+          const v = e.target.value;
+          if (v === FONT_CUSTOM) {
+            setEditing(true);
+            return;
+          }
+          setEditing(false);
+          onChange(v);
+        }}
+        style={{
+          ...inputBase,
+          appearance: "none",
+          backgroundImage: "url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%231a1815' d='M6 8L0 0h12z'/%3E%3C/svg%3E\")",
+          backgroundRepeat: "no-repeat",
+          backgroundPosition: "right 4px center",
+          backgroundSize: "10px",
+          paddingRight: 20,
+          cursor: "pointer",
+        }}
+      >
+        <option value="">默认（跟随系统）</option>
+        {FONT_PRESETS.map((f) => (
+          <option key={f.id} value={f.value}>
+            {f.label}
+          </option>
+        ))}
+        <option value={FONT_CUSTOM}>自定义…</option>
+      </select>
+      {inCustom && (
+        <input
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="字体名或完整字体栈"
+          style={{ ...inputBase, marginTop: tokens.space[2], fontFamily: tokens.font.mono, fontSize: tokens.text.sm }}
+        />
+      )}
+    </div>
+  );
+};
 
 export const BoolField: React.FC<{ label: string; value: boolean; onChange: (v: boolean) => void }> = ({
   label,
