@@ -107,6 +107,28 @@ export const SpeakerAvatar: React.FC<SpeakerAvatarProps> = ({ speaker, isActive,
     );
   }
 
+  if (highlight === "focusDimOthers") {
+    const focusOpacity = highlightOverrides.inactiveOpacity ?? 0.15;
+    const focusGrayscale = highlightOverrides.inactiveGrayscale ?? 1;
+    return (
+      <div style={containerStyle}>
+        <div
+          style={{
+            width: size,
+            height: size,
+            borderRadius: 9999,
+            overflow: "hidden",
+            opacity: isActive ? 1 : focusOpacity,
+            filter: isActive ? "none" : `grayscale(${focusGrayscale})`,
+          }}
+        >
+          {avatarNode}
+        </div>
+        <div style={labelStyle}>{speaker.name}</div>
+      </div>
+    );
+  }
+
   // glowDimOthers
   const haloColor = speaker.glowColor ?? speaker.color;
   const ringColor = color;

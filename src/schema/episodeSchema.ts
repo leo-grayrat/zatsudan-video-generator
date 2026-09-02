@@ -87,7 +87,7 @@ export const layoutOverridesSchema = z.object({
 
 export const styleSchema = z.object({
   layout: z.enum(["horizontal", "vertical", "hostWithGuests", "arc"]),
-  highlight: z.enum(["scaleBrightness", "glowDimOthers"]),
+  highlight: z.enum(["scaleBrightness", "glowDimOthers", "focusDimOthers"]),
   caption: z.enum(["bar", "named", "galgame"]),
   background: backgroundSchema,
   waveform: waveformSchema,

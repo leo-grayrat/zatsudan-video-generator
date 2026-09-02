@@ -170,6 +170,15 @@ function drawAvatars(rc, activeId, frame) {
       ctx.restore();
     }
 
+    if (cfg.style.highlight === "focusDimOthers" && !isActive) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(spec.position.x, spec.position.y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(0,0,0,0.75)";
+      ctx.fill();
+      ctx.restore();
+    }
+
     ctx.font = `700 ${s.fontSize ?? 24}px ${s.fontFamily ?? "sans-serif"}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "top";

@@ -59,6 +59,9 @@ export const HIGHLIGHT_PRESETS: HighlightPreset[] = [
   { id: "glow-std", label: "发光调暗·标准", desc: "说话人带彩色光环", highlight: "glowDimOthers" },
   { id: "glow-neon", label: "发光·霓虹", desc: "大范围强光晕", highlight: "glowDimOthers", overrides: { glowBlur: 60, glowSpread: 18, ringWidth: 6, inactiveOpacity: 0.45 } },
   { id: "glow-subtle", label: "发光·淡描边", desc: "细描边、轻微去色", highlight: "glowDimOthers", overrides: { glowBlur: 14, glowSpread: 2, ringWidth: 2, inactiveOpacity: 0.7, inactiveGrayscale: 0.6 } },
+
+  { id: "focus-std", label: "聚焦·标准", desc: "说话人独占，其他人淡出", highlight: "focusDimOthers" },
+  { id: "focus-strong", label: "聚焦·强", desc: "其他人几乎消失", highlight: "focusDimOthers", overrides: { inactiveOpacity: 0.08, inactiveGrayscale: 1 } },
 ];
 
 export const CAPTION_PRESETS: CaptionPreset[] = [
