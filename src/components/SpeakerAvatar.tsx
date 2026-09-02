@@ -63,6 +63,17 @@ export const SpeakerAvatar: React.FC<SpeakerAvatarProps> = ({ speaker, isActive,
     textAlign: "center",
   };
 
+  const avatarNode = speaker.avatar ? (
+    <Img
+      src={staticFile(speaker.avatar)}
+      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+    />
+  ) : (
+    <div style={{ width: "100%", height: "100%", background: color, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <span style={{ color: "#ffffff", fontSize: size * 0.4, fontWeight: 700, fontFamily, lineHeight: 1 }}>{(speaker.name || "?").slice(0, 1)}</span>
+    </div>
+  );
+
   const containerStyle: React.CSSProperties = {
     position: "absolute",
     left: position.x - size / 2,
@@ -89,10 +100,7 @@ export const SpeakerAvatar: React.FC<SpeakerAvatarProps> = ({ speaker, isActive,
             transformOrigin: "center center",
           }}
         >
-          <Img
-            src={staticFile(speaker.avatar)}
-            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-          />
+          {avatarNode}
         </div>
         <div style={labelStyle}>{speaker.name}</div>
       </div>
@@ -124,10 +132,7 @@ export const SpeakerAvatar: React.FC<SpeakerAvatarProps> = ({ speaker, isActive,
             filter: isActive ? "grayscale(0)" : `grayscale(${inactiveGrayscale})`,
           }}
         >
-          <Img
-            src={staticFile(speaker.avatar)}
-            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-          />
+          {avatarNode}
         </div>
       </div>
       <div style={labelStyle}>{speaker.name}</div>
