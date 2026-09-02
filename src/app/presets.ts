@@ -75,6 +75,9 @@ export const CAPTION_PRESETS: CaptionPreset[] = [
   { id: "gal-std", label: "Galgame·标准", desc: "左侧姓名框+右侧台词", caption: "galgame" },
   { id: "gal-wide", label: "Galgame·宽底栏", desc: "更高的底栏与姓名框", caption: "galgame", overrides: { boxHeight: 300, nameBoxWidth: 340, fontSize: 44 } },
   { id: "gal-compact", label: "Galgame·紧凑", desc: "小巧底栏、贴近下缘", caption: "galgame", overrides: { boxHeight: 160, nameBoxWidth: 200, fontSize: 32, bottom: 24 } },
+
+  { id: "center-std", label: "居中大字·标准", desc: "台词居中，大字带阴影", caption: "center" },
+  { id: "center-huge", label: "居中大字·超大", desc: "超大字号，适合短句", caption: "center", overrides: { fontSize: 84, nameFontSize: 40 } },
 ];
 
 export interface BackgroundPreset {

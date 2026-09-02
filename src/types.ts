@@ -6,7 +6,7 @@ export const STANDARD_EASE: [number, number, number, number] = [0.4, 0, 0.2, 1];
 
 export type LayoutKind = "horizontal" | "vertical" | "hostWithGuests" | "arc";
 export type HighlightKind = "scaleBrightness" | "glowDimOthers" | "focusDimOthers";
-export type CaptionKind = "bar" | "named" | "galgame";
+export type CaptionKind = "bar" | "named" | "galgame" | "center";
 export type BackgroundType = "solid" | "gradient" | "image" | "noise";
 export type WaveformPosition = "underAvatar" | "aboveCaption" | "off";
 

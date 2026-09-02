@@ -239,6 +239,15 @@ function drawCaptionBar(rc, activeCue) {
     ctx.font = `500 38px ${fontFamily}`;
     ctx.textAlign = "left";
     ctx.fillText(activeCue.text, boxX + 290, boxY + boxH / 2, boxW - 320);
+  } else if (cfg.style.caption === "center") {
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = color;
+    ctx.font = `700 32px ${fontFamily}`;
+    ctx.fillText(speaker?.name ?? "", width / 2, height * 0.40);
+    ctx.fillStyle = textColor;
+    ctx.font = `700 64px ${fontFamily}`;
+    ctx.fillText(activeCue.text, width / 2, height * 0.52, width * 0.8);
   }
 }
 

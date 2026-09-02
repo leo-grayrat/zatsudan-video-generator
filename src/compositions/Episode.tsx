@@ -15,6 +15,7 @@ import { BackgroundLayer } from "../components/BackgroundLayer";
 import { CaptionBar } from "../components/CaptionBar";
 import { CaptionNamed } from "../components/CaptionNamed";
 import { CaptionGalgame } from "../components/CaptionGalgame";
+import { CaptionCenter } from "../components/CaptionCenter";
 import { SpeakerLayout } from "../components/SpeakerLayout";
 import { SpeakerAvatar } from "../components/SpeakerAvatar";
 import { WaveformBar } from "../components/WaveformBar";
@@ -149,6 +150,15 @@ export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
             currentTimeSec={currentTimeSec}
             width={width}
             height={height}
+            overrides={captionOverrides ?? {}}
+          />
+        )}
+        {caption === "center" && (
+          <CaptionCenter
+            cues={effective.cues}
+            speakers={effective.speakers}
+            currentTimeSec={currentTimeSec}
+            width={width}
             overrides={captionOverrides ?? {}}
           />
         )}
