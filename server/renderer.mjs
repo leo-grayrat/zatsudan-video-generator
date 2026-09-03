@@ -272,7 +272,11 @@ function drawWaveform(rc, activeCue, frame) {
     const h = (Math.abs(Math.sin(phase) * Math.cos(phase * 0.7)) * 0.5 + 0.5) * wfH;
     const w = wfW / samples * 0.7;
     const x = wfX - wfW / 2 + (i * wfW) / samples;
-    ctx.fillRect(x, wfY + (wfH - h) / 2, w, h);
+    if (cfg.style.waveform.shape === "mirror") {
+      ctx.fillRect(x, wfY + (wfH - h) / 2, w, h);
+    } else {
+      ctx.fillRect(x, wfY + wfH - h, w, h);
+    }
   }
 }
 

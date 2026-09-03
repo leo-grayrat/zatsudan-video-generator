@@ -9,6 +9,7 @@ export type HighlightKind = "scaleBrightness" | "glowDimOthers" | "focusDimOther
 export type CaptionKind = "bar" | "named" | "galgame" | "center";
 export type BackgroundType = "solid" | "gradient" | "image" | "noise";
 export type WaveformPosition = "underAvatar" | "aboveCaption" | "off";
+export type WaveformShape = "bars" | "mirror";
 
 export interface Speaker {
   id: string;
@@ -51,6 +52,7 @@ export interface WaveformConfig {
   position: WaveformPosition;
   height: number;
   color: string;
+  shape?: WaveformShape;
 }
 
 export interface CaptionOverrides {

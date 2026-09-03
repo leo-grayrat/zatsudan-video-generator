@@ -15,6 +15,7 @@ interface WaveformBarProps {
   color: string;
   position: { x: number; y: number };
   sampleCount?: number;
+  shape?: "bars" | "mirror";
 }
 
 const withAlpha = (color: string, alpha: number): string => {
@@ -32,7 +33,7 @@ const withAlpha = (color: string, alpha: number): string => {
   return `${color}${a}`;
 };
 
-export const WaveformBar: React.FC<WaveformBarProps> = ({ speakerId, fps, width, height, color, position, sampleCount = 80 }) => {
+export const WaveformBar: React.FC<WaveformBarProps> = ({ speakerId, fps, width, height, color, position, sampleCount = 80, shape = "bars" }) => {
   const frame = useCurrentFrame();
   const [data, setData] = useState<WaveformData | null>(null);
 
@@ -79,7 +80,7 @@ export const WaveformBar: React.FC<WaveformBarProps> = ({ speakerId, fps, width,
         style={{
           position: "absolute",
           left: i * barWidth,
-          bottom: 0,
+          ...(shape === "mirror" ? { top: (height - h) / 2 } : { bottom: 0 }),
           width: barWidth * 0.6,
           height: h,
           marginLeft: barWidth * 0.2,

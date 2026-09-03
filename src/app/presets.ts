@@ -116,6 +116,9 @@ export const WAVEFORM_PRESETS: WaveformPreset[] = [
   { id: "wf-avatar-warm", label: "头像下方·暖橙", desc: "暖橙波形", waveform: { enabled: true, position: "underAvatar", height: 80, color: "#ffb380" } },
   { id: "wf-caption-teal", label: "字幕上方·青", desc: "青色波形", waveform: { enabled: true, position: "aboveCaption", height: 50, color: "#7fe3dc" } },
   { id: "wf-avatar-green", label: "头像下方·绿", desc: "绿色波形", waveform: { enabled: true, position: "underAvatar", height: 40, color: "#3ecf8e" } },
+
+  { id: "wf-mirror-white", label: "对称镜像·白", desc: "中心对称白色波形", waveform: { enabled: true, position: "underAvatar", height: 60, color: "#ffffff", shape: "mirror" } },
+  { id: "wf-mirror-teal", label: "对称镜像·青", desc: "中心对称青色波形", waveform: { enabled: true, position: "aboveCaption", height: 50, color: "#7fe3dc", shape: "mirror" } },
 ];
 
 export interface FontPreset {

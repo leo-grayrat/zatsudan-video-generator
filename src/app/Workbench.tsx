@@ -1200,6 +1200,17 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
           }}
         />
         <div style={{ marginTop: tokens.space[3] }}>
+          <Field label={STRINGS.style.waveformShape}>
+            <Select
+              label=""
+              value={config.style.waveform.shape ?? "bars"}
+              onChange={(v) => updateWave({ shape: v as "bars" | "mirror" })}
+              options={[
+                { value: "bars", label: "条形 · 向上" },
+                { value: "mirror", label: "对称镜像" },
+              ]}
+            />
+          </Field>
           <Field label={STRINGS.style.waveformHeight}><input type="number" min={0} max={200} value={config.style.waveform.height} onChange={(e) => updateWave({ height: +e.target.value })} style={inputBaseStyle()} /></Field>
           <Field label={STRINGS.style.waveformColor}><ColorInput value={config.style.waveform.color} onChange={(v) => updateWave({ color: v })} /></Field>
         </div>

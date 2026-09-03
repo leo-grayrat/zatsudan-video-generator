@@ -41,6 +41,7 @@ export const waveformSchema = z.object({
   position: z.enum(["underAvatar", "aboveCaption", "off"]),
   height: z.number().int().positive(),
   color: z.string(),
+  shape: z.enum(["bars", "mirror"]).optional(),
 });
 
 export const captionOverridesSchema = z.object({

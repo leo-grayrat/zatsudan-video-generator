@@ -190,6 +190,7 @@ export const STRINGS = {
     dim: "暗度",
     noiseScale: "噪点密度",
     waveformTitle: "波形",
+    waveformShape: "形状",
     waveformHeight: "高度",
     waveformColor: "颜色",
     captionFineTitle: "字幕细调",

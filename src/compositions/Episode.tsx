@@ -121,6 +121,7 @@ export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
             width={Math.min(width * 0.6, 720)}
             height={waveform.height}
             color={waveform.color}
+            shape={waveform.shape ?? "bars"}
             position={{ x: waveformX, y: height * 0.55 }}
           />
         )}
@@ -170,6 +171,7 @@ export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
             width={Math.min(width * 0.6, 720)}
             height={waveform.height}
             color={waveform.color}
+            shape={waveform.shape ?? "bars"}
             position={{ x: waveformX, y: waveformY }}
           />
         )}
