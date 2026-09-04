@@ -148,6 +148,16 @@ const inputBase: React.CSSProperties = {
   transition: "border-color .15s",
 };
 
+const selectArrowStyle: React.CSSProperties = {
+  appearance: "none",
+  backgroundImage: "url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%231a1815' d='M6 8L0 0h12z'/%3E%3C/svg%3E\")",
+  backgroundRepeat: "no-repeat",
+  backgroundPosition: "right 4px center",
+  backgroundSize: "10px",
+  paddingRight: 20,
+  cursor: "pointer",
+};
+
 const Input: React.FC<{
   value: string;
   onChange: (v: string) => void;
@@ -229,13 +239,7 @@ export const Select: React.FC<{
       onChange={(e) => onChange(e.target.value)}
       style={{
         ...inputBase,
-        appearance: "none",
-        backgroundImage: "url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%231a1815' d='M6 8L0 0h12z'/%3E%3C/svg%3E\")",
-        backgroundRepeat: "no-repeat",
-        backgroundPosition: "right 4px center",
-        backgroundSize: "10px",
-        paddingRight: 20,
-        cursor: "pointer",
+        ...selectArrowStyle,
       }}
     >
       {options.map((o) => (
@@ -270,13 +274,7 @@ export const FontInput: React.FC<{ value: string; onChange: (v: string) => void 
         }}
         style={{
           ...inputBase,
-          appearance: "none",
-          backgroundImage: "url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%231a1815' d='M6 8L0 0h12z'/%3E%3C/svg%3E\")",
-          backgroundRepeat: "no-repeat",
-          backgroundPosition: "right 4px center",
-          backgroundSize: "10px",
-          paddingRight: 20,
-          cursor: "pointer",
+          ...selectArrowStyle,
         }}
       >
         <option value="">默认（跟随系统）</option>
@@ -312,13 +310,7 @@ export const FrameInput: React.FC<{ width: number; height: number; onChange: (w:
       }}
       style={{
         ...inputBase,
-        appearance: "none",
-        backgroundImage: "url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%231a1815' d='M6 8L0 0h12z'/%3E%3C/svg%3E\")",
-        backgroundRepeat: "no-repeat",
-        backgroundPosition: "right 4px center",
-        backgroundSize: "10px",
-        paddingRight: 20,
-        cursor: "pointer",
+        ...selectArrowStyle,
       }}
     >
       {FRAME_PRESETS.map((f) => (
@@ -416,7 +408,7 @@ export const ColorInput: React.FC<{ value: string; onChange: (v: string) => void
           }}
         />
       </div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: tokens.space[2] }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: tokens.space[2], marginTop: tokens.space[2] }}>
         {COLOR_PRESETS.map((c) => (
           <button
             key={c.id}
