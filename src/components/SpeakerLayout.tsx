@@ -11,6 +11,7 @@ export interface SpeakerLayoutProps {
   layoutOverrides: LayoutOverrides;
   width: number;
   height: number;
+  ease?: [number, number, number, number];
   children: (avatar: SpeakerAvatarProps) => React.ReactNode;
 }
 
@@ -69,7 +70,7 @@ const computeSlots = (speakers: Speaker[], layout: LayoutKind, width: number, he
   });
 };
 
-export const SpeakerLayout: React.FC<SpeakerLayoutProps> = ({ speakers, currentSpeakerId, highlight, highlightOverrides, layout, layoutOverrides, width, height, children }) => {
+export const SpeakerLayout: React.FC<SpeakerLayoutProps> = ({ speakers, currentSpeakerId, highlight, highlightOverrides, layout, layoutOverrides, width, height, ease, children }) => {
   const slots = computeSlots(speakers, layout, width, height, layoutOverrides);
   return (
     <div style={{ position: "relative", width, height, overflow: "hidden" }}>
@@ -81,6 +82,7 @@ export const SpeakerLayout: React.FC<SpeakerLayoutProps> = ({ speakers, currentS
           highlightOverrides,
           size: slot.size,
           position: slot.position,
+          ease,
         })
       )}
     </div>

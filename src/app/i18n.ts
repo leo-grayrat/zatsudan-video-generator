@@ -179,6 +179,7 @@ export const STRINGS = {
     layoutTitle: "头像排法",
     highlightTitle: "当前说话人",
     captionTitle: "字幕样式",
+    easingTitle: "转场节奏",
     backgroundTitle: "背景",
 
     color: "颜色",

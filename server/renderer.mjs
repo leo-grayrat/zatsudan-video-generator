@@ -72,7 +72,10 @@ async function loadAvatar(speaker, size) {
   }
 }
 
-function easeInOut(t) {
+function easeInOut(t, kind = "standard") {
+  if (kind === "linear") return t;
+  if (kind === "soft") return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  if (kind === "snappy") return t < 0.5 ? 2.6 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 }
 
@@ -328,8 +331,9 @@ export async function renderEpisode(config, outFile, onProgress) {
       const localT = t - active.start;
       const localEnd = active.end - t;
       let alpha = 1;
-      if (localT < 0.2) alpha = easeInOut(localT / 0.2);
-      if (localEnd < 0.2) alpha = easeInOut(localEnd / 0.2);
+      const easingKind = config.style.easing ?? "standard";
+      if (localT < 0.2) alpha = easeInOut(localT / 0.2, easingKind);
+      if (localEnd < 0.2) alpha = easeInOut(localEnd / 0.2, easingKind);
       ctx.globalAlpha = alpha;
       drawCaptionBar(rc, active);
       if (cfg_waveformEnabled(config)) drawWaveform(rc, active, f);

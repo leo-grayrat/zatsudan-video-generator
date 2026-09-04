@@ -9,9 +9,10 @@ interface Props {
   currentTimeSec: number;
   width: number;
   overrides: CaptionOverrides;
+  ease?: [number, number, number, number];
 }
 
-export const CaptionCenter: React.FC<Props> = ({ cues, speakers, currentTimeSec, width, overrides }) => {
+export const CaptionCenter: React.FC<Props> = ({ cues, speakers, currentTimeSec, width, overrides, ease = STANDARD_EASE }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const active = cues.find((c) => currentTimeSec >= c.start && currentTimeSec < c.end);
@@ -29,8 +30,8 @@ export const CaptionCenter: React.FC<Props> = ({ cues, speakers, currentTimeSec,
   const durationFrames = (active.end - active.start) * fps;
   const enterFrames = (overrides.enterSeconds ?? 5 / fps) * fps;
   const leaveFrames = (overrides.leaveSeconds ?? 5 / fps) * fps;
-  const enter = interpolate(local, [0, enterFrames], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(...STANDARD_EASE) });
-  const leave = interpolate(local, [Math.max(0, durationFrames - leaveFrames), durationFrames], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(...STANDARD_EASE) });
+  const enter = interpolate(local, [0, enterFrames], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(...ease) });
+  const leave = interpolate(local, [Math.max(0, durationFrames - leaveFrames), durationFrames], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(...ease) });
   const opacity = Math.min(enter, leave);
   const scale = 0.96 + 0.04 * enter;
 

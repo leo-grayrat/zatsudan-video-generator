@@ -4,6 +4,15 @@ export const DEFAULT_H = 1080;
 
 export const STANDARD_EASE: [number, number, number, number] = [0.4, 0, 0.2, 1];
 
+export type EasePresetId = "standard" | "linear" | "soft" | "snappy";
+
+export const EASE_CURVES: Record<EasePresetId, [number, number, number, number]> = {
+  standard: [0.4, 0, 0.2, 1],
+  linear: [0, 0, 1, 1],
+  soft: [0.25, 0.1, 0.25, 1],
+  snappy: [0.2, 0.8, 0.2, 1],
+};
+
 export type LayoutKind = "horizontal" | "vertical" | "hostWithGuests" | "arc";
 export type HighlightKind = "scaleBrightness" | "glowDimOthers" | "focusDimOthers";
 export type CaptionKind = "bar" | "named" | "galgame" | "center";
@@ -103,6 +112,7 @@ export interface StyleConfig {
   caption: CaptionKind;
   background: BackgroundConfig;
   waveform: WaveformConfig;
+  easing?: EasePresetId;
   captionOverrides?: CaptionOverrides;
   highlightOverrides?: HighlightOverrides;
   layoutOverrides?: LayoutOverrides;

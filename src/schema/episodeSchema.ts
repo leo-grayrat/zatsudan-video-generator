@@ -92,6 +92,7 @@ export const styleSchema = z.object({
   caption: z.enum(["bar", "named", "galgame", "center"]),
   background: backgroundSchema,
   waveform: waveformSchema,
+  easing: z.enum(["standard", "linear", "soft", "snappy"]).optional(),
   captionOverrides: captionOverridesSchema.optional(),
   highlightOverrides: highlightOverridesSchema.optional(),
   layoutOverrides: layoutOverridesSchema.optional(),

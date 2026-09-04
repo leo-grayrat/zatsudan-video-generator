@@ -1157,6 +1157,20 @@ const StyleEditor: React.FC<{ config: EpisodeConfig; onChange: (c: EpisodeConfig
         </div>
       </Field>
 
+      <Field label={STRINGS.style.easingTitle}>
+        <Select
+          label=""
+          value={config.style.easing ?? "standard"}
+          onChange={(v) => onChange({ ...config, style: { ...config.style, easing: v as "standard" | "linear" | "soft" | "snappy" } })}
+          options={[
+            { value: "standard", label: "标准 · 缓入缓出" },
+            { value: "linear", label: "线性 · 匀速" },
+            { value: "soft", label: "柔和 · 更绵缓" },
+            { value: "snappy", label: "干脆 · 快出快收" },
+          ]}
+        />
+      </Field>
+
       <Field label={STRINGS.style.backgroundTitle}>
         <PresetPicker
           presets={BACKGROUND_PRESETS}

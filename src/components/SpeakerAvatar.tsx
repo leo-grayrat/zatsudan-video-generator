@@ -10,9 +10,10 @@ export interface SpeakerAvatarProps {
   highlightOverrides: HighlightOverrides;
   size: number;
   position: { x: number; y: number };
+  ease?: [number, number, number, number];
 }
 
-export const SpeakerAvatar: React.FC<SpeakerAvatarProps> = ({ speaker, isActive, highlight, highlightOverrides, size, position }) => {
+export const SpeakerAvatar: React.FC<SpeakerAvatarProps> = ({ speaker, isActive, highlight, highlightOverrides, size, position, ease = STANDARD_EASE }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const color = speaker.color;
@@ -38,7 +39,7 @@ export const SpeakerAvatar: React.FC<SpeakerAvatarProps> = ({ speaker, isActive,
   const t = interpolate(since, [0, transitionFrames], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: Easing.bezier(...STANDARD_EASE),
+    easing: Easing.bezier(...ease),
   });
 
   const targetScale = isActive ? 1.0 : inactiveScale;

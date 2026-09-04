@@ -10,6 +10,7 @@ import {
 import { z } from "zod";
 import { episodeSchema } from "../schema/episodeSchema";
 import type { EpisodeConfig, Speaker } from "../types";
+import { EASE_CURVES } from "../types";
 import { DEFAULT_CONFIG } from "../app/state";
 import { BackgroundLayer } from "../components/BackgroundLayer";
 import { CaptionBar } from "../components/CaptionBar";
@@ -83,7 +84,8 @@ export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
   const durationSec = computeDurationSec(effective.cues);
   const totalFrames = Math.max(1, Math.round(durationSec * effective.meta.fps));
 
-  const { layout, highlight, caption, background, waveform, captionOverrides, highlightOverrides, layoutOverrides } = effective.style;
+  const { layout, highlight, caption, background, waveform, easing, captionOverrides, highlightOverrides, layoutOverrides } = effective.style;
+  const ease = EASE_CURVES[easing ?? "standard"];
 
   // 波形位置（从 width 居中，向下偏 caption 上方或头像下方）
   const waveformX = width / 2;
@@ -110,6 +112,7 @@ export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
           layoutOverrides={layoutOverrides ?? {}}
           width={width}
           height={height}
+          ease={ease}
         >
           {(p) => <SpeakerAvatar {...p} />}
         </SpeakerLayout>
@@ -133,6 +136,7 @@ export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
             currentTimeSec={currentTimeSec}
             width={width}
             overrides={captionOverrides ?? {}}
+            ease={ease}
           />
         )}
         {caption === "named" && (
@@ -142,6 +146,7 @@ export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
             currentTimeSec={currentTimeSec}
             width={width}
             overrides={captionOverrides ?? {}}
+            ease={ease}
           />
         )}
         {caption === "galgame" && (
@@ -152,6 +157,7 @@ export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
             width={width}
             height={height}
             overrides={captionOverrides ?? {}}
+            ease={ease}
           />
         )}
         {caption === "center" && (
@@ -161,6 +167,7 @@ export const Episode: React.FC<EpisodeConfig> = (rawProps) => {
             currentTimeSec={currentTimeSec}
             width={width}
             overrides={captionOverrides ?? {}}
+            ease={ease}
           />
         )}
 
